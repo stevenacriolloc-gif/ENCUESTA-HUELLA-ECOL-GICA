@@ -1,0 +1,17 @@
+{
+  "name": "encuesta-render",
+  "version": "1.0.0",
+  "description": "Encuesta web con respuestas en Postgres, copia en Google Sheets y dashboard en vivo",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071430">
+<title>Dashboard · Huella ecológica</title>
+<link rel="stylesheet" href="/glass.css">
+<style>
+  body { padding: 28px 18px 60px; }
+  .wrap { width: min(1100px, 100%); margin: 0 auto; display: grid; gap: 18px; }
+
+  /* Encabezado centrado */
+  .hero { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 8px 0 6px; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(124,245,196,0.7); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(124,245,196,0); } 100% { box-shadow: 0 0 0 0 rgba(124,245,196,0); } }
+  h1 { margin: 0; font-size: clamp(26px, 5vw, 38px); letter-spacing: -0.02em; }
+  .total { font-size: clamp(64px, 14vw, 104px); font-weight: 750; letter-spacing: -0.04em; line-height: 0.95; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff, rgba(255,255,255,0.55)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .total-label { color: var(--ink-2); font-size: 15px; margin-top: -4px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+  .actions .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; height: 44px; min-width: 150px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 760px) { .grid3, .grid2 { grid-template-columns: 1fr; } }
+
+  .tile { padding: 22px; display: grid; gap: 14px; align-content: start; }
+  .tile h3 { margin: 0; font-size: 15px; font-weight: 650; color: var(--ink-2); text-align: center; letter-spacing: 0.01em; }
+  .tile .note { margin: 0; font-size: 13px; color: var(--ink-3); text-align: center; line-height: 1.4; }
+
+  /* KPI con anillo de puntos */
+  .kpi { justify-items: center; text-align: center; }
+  .kpi .ringbox { position: relative; width: 150px; height: 150px; }
+  .kpi .ringbox svg { width: 100%; height: 100%; }
+  .kpi .val { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; }
+  .kpi .val b { font-size: 34px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .kpi .val span { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+
+  .dot { transition: opacity 0.6s var(--spring), r 0.6s var(--spring); }
+
+  /* Anillos concéntricos + leyenda */
+  .rings { display: grid; grid-template-columns: 190px 1fr; gap: 18px; align-items: center; }
+  @media (max-width: 420px) { .rings { grid-template-columns: 1fr; justify-items: center; } }
+  .rings svg { width: 190px; height: 190px; }
+  .legend { display: grid; gap: 10px; }
+  .legend div { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; }
+  .legend b { font-variant-numeric: tabular-nums; }
+  .legend em { font-style: normal; color: var(--ink-3); font-size: 12px; margin-left: 6px; }
+
+  .cols svg, .line svg { width: 100%; height: auto; display: block; }
+
+  /* Tabla de últimas respuestas */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--edge-soft); }
+  th { color: var(--ink-3); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  td.c { text-align: left; color: var(--ink-2); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tablebox { overflow-x: auto; }
+  tbody tr { animation: rise 0.6s var(--spring) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+  .empty { text-align: center; color: var(--ink-3); padding: 30px 0; }
+  .updated { text-align: center; font-size: 12px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="water"><span></span><span></span><span></span><span></span></div>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="live"><i></i>En vivo</div>
+    <h1>Huella ecológica · Resultados</h1>
+    <div class="total" id="total">0</div>
+    <div class="total-label">respuestas recibidas</div>
+    <div class="actions">
+      <a class="btn" href="/" target="_blank" rel="noopener">Abrir encuesta</a>
+      <a class="btn" href="/api/export.csv">Descargar CSV</a>
+      <a class="btn" id="sheetBtn" href="#" target="_blank" rel="noopener" style="display:none">Google Sheets</a>
+    </div>
+  </section>
+
+  <section class="grid3">
+    <div class="tile glass kpi">
+      <h3>Preocupación ambiental</h3>
+      <div class="ringbox"><svg id="k1" viewBox="0 0 150 150"></svg><div class="val"><b id="k1v">–</b><span>de 5</span></div></div>
+      <p class="note">Promedio en escala de 1 a 5</p>
+    </div>
+    <div class="tile glass kpi">
+      <h3>Separan siempre la basura</h3>
+      <div class="ringbox"><svg id="k2" viewBox="0 0 150 150"></svg><div class="val"><b id="k2v">–</b><span>del total</span></div></div>
+      <p class="note">Porcentaje que responde “Siempre”</p>
+    </div>
+    <div class="tile glass kpi">
+      <h3>Carne roja</h3>
+      <div class="ringbox"><svg id="k3" viewBox="0 0 150 150"></svg><div class="val"><b id="k3v">–</b><span>días / semana</span></div></div>
+      <p class="note">Promedio de días a la semana</p>
+    </div>
+  </section>
+
+  <section class="tile glass line">
+    <h3>Respuestas por día</h3>
+    <svg id="line" viewBox="0 0 1000 260"></svg>
+    <p class="note" id="lineNote"></p>
+  </section>
+
+  <section class="grid2">
+    <div class="tile glass">
+      <h3>Medio de transporte</h3>
+      <div class="rings"><svg id="ringsT" viewBox="0 0 190 190"></svg><div class="legend" id="legT"></div></div>
+    </div>
+    <div class="tile glass">
+      <h3>Separación de basura</h3>
+      <div class="rings"><svg id="ringsR" viewBox="0 0 190 190"></svg><div class="legend" id="legR"></div></div>
+    </div>
+    <div class="tile glass cols">
+      <h3>Rango de edad</h3>
+      <svg id="colsE" viewBox="0 0 400 230"></svg>
+    </div>
+    <div class="tile glass cols">
+      <h3>Preocupación (1 = nada · 5 = muchísimo)</h3>
+      <svg id="colsP" viewBox="0 0 400 230"></svg>
+    </div>
+  </section>
+
+  <section class="tile glass cols">
+    <h3>Días a la semana con carne roja</h3>
+    <svg id="colsC" viewBox="0 0 800 230"></svg>
+  </section>
+
+  <section class="tile glass">
+    <h3>Últimas respuestas</h3>
+    <div class="tablebox"><table>
+      <thead><tr><th>#</th><th>Hora</th><th>Edad</th><th>Transporte</th><th>Carne</th><th>Basura</th><th>Preoc.</th><th>Comentario</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <div class="updated" id="updated"></div>
+</main>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = ['#6ee7f9', '#7aa8ff', '#7cf5c4', '#ff8fb8', '#ffd27a'];
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const clear = (svg) => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+
+  // Anillo hecho de puntos: frac = proporción encendida, desde arriba en sentido horario
+  function dotRing(svg, cx, cy, R, frac, color, size = 2.6, gap = 8.5) {
+    const n = Math.max(12, Math.round((2 * Math.PI * R) / gap));
+    const lit = Math.round(Math.max(0, Math.min(1, frac)) * n);
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 + (k / n) * 2 * Math.PI;
+      const on = k < lit;
+      const c = el('circle', {
+        cx: (cx + R * Math.cos(a)).toFixed(2), cy: (cy + R * Math.sin(a)).toFixed(2),
+        r: on ? size : size * 0.62, fill: on ? color : '#ffffff', class: 'dot',
+        opacity: on ? 0 : 0.13
+      }, svg);
+      if (on) setTimeout(() => c.setAttribute('opacity', 1), 12 * k);
+    }
+  }
+
+  function kpi(id, frac, color) {
+    const svg = $(id); clear(svg);
+    dotRing(svg, 75, 75, 64, frac, color, 3, 9);
+    dotRing(svg, 75, 75, 52, frac, color, 1.6, 7);
+  }
+
+  function rings(svgId, legId, labels, data, total) {
+    const svg = $(svgId); clear(svg);
+    const leg = $(legId); leg.innerHTML = '';
+    labels.forEach((lab, k) => {
+      const n = data[lab] || 0, f = total ? n / total : 0;
+      dotRing(svg, 95, 95, 86 - k * 18, f, C[k], 3, 8.2);
+      const row = document.createElement('div');
+      row.innerHTML = `<i style="background:${C[k]}"></i><span>${lab}</span><b>${n}<em>${Math.round(f * 100)}%</em></b>`;
+      leg.appendChild(row);
+    });
+  }
+
+  // Columnas hechas de puntos
+  function dotCols(svgId, labels, data, color) {
+    const svg = $(svgId); clear(svg);
+    const W = svg.viewBox.baseVal.width, H = 230, rows = 10, top = 28, bottom = 196;
+    const max = Math.max(1, ...labels.map((l) => data[l] || 0));
+    const step = (bottom - top) / (rows - 1);
+    const slot = W / labels.length;
+    labels.forEach((lab, k) => {
+      const n = data[lab] || 0;
+      const lit = n ? Math.max(1, Math.round((n / max) * rows)) : 0;
+      const cx = slot * k + slot / 2;
+      for (let j = 0; j < rows; j++) {
+        for (let m = -1; m <= 1; m++) {
+          const on = j < lit;
+          const c = el('circle', {
+            cx: cx + m * 11, cy: bottom - j * step, r: on ? 3.4 : 2.2,
+            fill: on ? color : '#fff', opacity: on ? 0 : 0.12, class: 'dot'
+          }, svg);
+          if (on) setTimeout(() => c.setAttribute('opacity', 0.35 + 0.65 * ((j + 1) / lit)), 30 * j + 40 * k);
+        }
+      }
+      const v = el('text', { x: cx, y: bottom - (Math.max(lit, 1) - 1) * step - 14, 'text-anchor': 'middle', fill: '#f4f8ff', 'font-size': 14, 'font-weight': 700 }, svg);
+      v.textContent = n;
+      const t = el('text', { x: cx, y: H - 6, 'text-anchor': 'middle', fill: 'rgba(244,248,255,0.6)', 'font-size': 13 }, svg);
+      t.textContent = lab;
+    });
+  }
+
+  // Línea con sombra (evolución diaria)
+  function line(rows) {
+    const svg = $('line'); clear(svg);
+    const W = 1000, H = 260, L = 40, R = 20, T = 24, B = 40;
+    // grilla de puntos
+    for (let x = L; x <= W - R; x += 24) for (let y = T; y <= H - B; y += 24)
+      el('circle', { cx: x, cy: y, r: 1.1, fill: '#fff', opacity: 0.12 }, svg);
+    if (!rows.length) { $('lineNote').textContent = 'Aún no hay respuestas.'; return; }
+
+    // completar días sin respuestas
+    const pts = [];
+    const d0 = new Date(rows[0].dia + 'T00:00:00'), d1 = new Date(rows[rows.length - 1].dia + 'T00:00:00');
+    const mapa = Object.fromEntries(rows.map((r) => [r.dia, r.n]));
+    for (let d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)) {
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      pts.push({ dia: key, n: mapa[key] || 0 });
+    }
+    if (pts.length === 1) pts.unshift({ dia: '', n: 0 });
+
+    const max = Math.max(1, ...pts.map((p) => p.n));
+    const X = (k) => L + (k / (pts.length - 1)) * (W - L - R);
+    const Y = (v) => H - B - (v / max) * (H - B - T);
+    const xy = pts.map((p, k) => [X(k), Y(p.n)]);
+
+    // curva suave
+    let d = `M${xy[0][0]},${xy[0][1]}`;
+    for (let k = 1; k < xy.length; k++) {
+      const [x0, y0] = xy[k - 1], [x1, y1] = xy[k], mx = (x0 + x1) / 2;
+      d += ` C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+    }
+    const defs = el('defs', {}, svg);
+    const g = el('linearGradient', { id: 'area', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#6ee7f9', 'stop-opacity': 0.35 }, g);
+    el('stop', { offset: '100%', 'stop-color': '#6ee7f9', 'stop-opacity': 0 }, g);
+    const f = el('filter', { id: 'glow', x: '-10%', y: '-30%', width: '120%', height: '160%' }, defs);
+    el('feDropShadow', { dx: 0, dy: 8, stdDeviation: 8, 'flood-color': '#6ee7f9', 'flood-opacity': 0.55 }, f);
+
+    el('path', { d: `${d} L${xy[xy.length - 1][0]},${H - B} L${xy[0][0]},${H - B} Z`, fill: 'url(#area)' }, svg);
+    const p = el('path', { d, fill: 'none', stroke: '#6ee7f9', 'stroke-width': 3.5, 'stroke-linecap': 'round', filter: 'url(#glow)' }, svg);
+    const len = p.getTotalLength();
+    p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+    p.getBoundingClientRect();
+    p.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.32,0.72,0,1)';
+    p.style.strokeDashoffset = 0;
+
+    xy.forEach(([x, y], k) => {
+      if (!pts[k].dia) return;
+      el('circle', { cx: x, cy: y, r: 5, fill: '#071430', stroke: '#6ee7f9', 'stroke-width': 2.5 }, svg);
+    });
+    const etiquetas = pts.filter((q) => q.dia);
+    const cada = Math.ceil(etiquetas.length / 7);
+    pts.forEach((q, k) => {
+      if (!q.dia || (k % cada)) return;
+      const t = el('text', { x: X(k), y: H - 12, 'text-anchor': 'middle', fill: 'rgba(244,248,255,0.55)', 'font-size': 13 }, svg);
+      t.textContent = q.dia.slice(5).split('-').reverse().join('/');
+    });
+    const hoy = rows[rows.length - 1];
+    $('lineNote').textContent = `Máximo diario: ${max} respuestas · último día con datos: ${hoy.n}.`;
+  }
+
+  function tabla(rows) {
+    const tb = $('tbody');
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="8" class="empty">Aún no hay respuestas.</td></tr>'; return; }
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    tb.innerHTML = rows.map((r) => `<tr>
+      <td>${r.id}</td>
+      <td>${new Date(r.creado).toLocaleString('es-EC', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+      <td>${esc(r.edad)}</td><td>${esc(r.transporte)}</td><td>${r.dias_carne}</td>
+      <td>${esc(r.reciclaje)}</td><td>${r.preocupacion}</td><td class="c">${esc(r.comentario) || '—'}</td></tr>`).join('');
+  }
+
+  // Contador animado
+  function contar(node, to) {
+    const from = Number(node.dataset.v || 0); node.dataset.v = to;
+    const t0 = performance.now(), dur = 900;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      node.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  let firma = '';
+  async function cargar() {
+    try {
+      const res = await fetch('/api/resumen', { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const d = await res.json();
+      $('updated').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-EC');
+      if (d.sheetLink) { $('sheetBtn').href = d.sheetLink; $('sheetBtn').style.display = 'inline-flex'; }
+      const nueva = JSON.stringify([d.total, d.ultimos[0] && d.ultimos[0].id]);
+      if (nueva === firma) return;
+      firma = nueva;
+
+      const T = d.total;
+      contar($('total'), T);
+      const siempre = T ? (d.reciclaje['Siempre'] || 0) / T : 0;
+      kpi('k1', d.preocupacionMedia / 5, '#ff8fb8');
+      kpi('k2', siempre, '#7cf5c4');
+      kpi('k3', d.carneMedia / 7, '#ffd27a');
+      $('k1v').textContent = T ? d.preocupacionMedia.toFixed(1) : '–';
+      $('k2v').textContent = T ? Math.round(siempre * 100) + '%' : '–';
+      $('k3v').textContent = T ? d.carneMedia.toFixed(1) : '–';
+
+      line(d.porDia);
+      rings('ringsT', 'legT', d.opciones.transporte, d.transporte, T);
+      rings('ringsR', 'legR', d.opciones.reciclaje, d.reciclaje, T);
+      dotCols('colsE', d.opciones.edad, d.edad, '#7aa8ff');
+      dotCols('colsP', ['1', '2', '3', '4', '5'], d.preocupacion, '#ff8fb8');
+      dotCols('colsC', ['0', '1', '2', '3', '4', '5', '6', '7'], d.diasCarne, '#ffd27a');
+      tabla(d.ultimos);
+    } catch (e) {
+      $('updated').textContent = 'Sin conexión con el servidor; reintentando…';
+    }
+  }
+  cargar();
+  setInterval(cargar, 8000);
+</script>
+</body>
+</html>

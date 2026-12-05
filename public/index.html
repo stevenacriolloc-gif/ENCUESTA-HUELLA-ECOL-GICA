@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071430">
+<title>Encuesta · Huella ecológica</title>
+<link rel="stylesheet" href="/glass.css">
+<style>
+  body { min-height: 100dvh; display: grid; place-items: center; padding: 28px 18px; }
+
+  .shell { width: min(560px, 100%); display: grid; gap: 22px; justify-items: center; }
+
+  header { text-align: center; display: grid; gap: 8px; }
+  .eyebrow { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--aqua); font-weight: 600; }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 36px); font-weight: 700; letter-spacing: -0.02em; }
+  .sub { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+  /* Progreso en puntos */
+  .dots { display: flex; gap: 8px; justify-content: center; }
+  .dots i {
+    width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.22);
+    transition: width 0.45s var(--spring), background 0.45s var(--spring);
+  }
+  .dots i.done { background: rgba(110,231,249,0.6); }
+  .dots i.now { width: 26px; border-radius: 8px; background: var(--aqua); }
+
+  .card { width: 100%; padding: 30px 26px 26px; overflow: hidden; }
+  .viewport { position: relative; min-height: 270px; }
+
+  .step {
+    position: absolute; inset: 0; display: grid; align-content: start; gap: 22px; text-align: center;
+    opacity: 0; transform: translateX(40px) scale(0.98); filter: blur(6px); pointer-events: none;
+    transition: opacity 0.55s var(--spring), transform 0.55s var(--spring), filter 0.55s var(--spring);
+  }
+  .step.active { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+  .step.left   { transform: translateX(-40px) scale(0.98); }
+
+  .num { font-size: 13px; color: var(--ink-3); font-weight: 600; letter-spacing: 0.08em; }
+  .q { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; }
+  .hint { margin: -10px 0 0; color: var(--ink-3); font-size: 14px; }
+
+  .seg.wrap { grid-auto-flow: row; grid-template-columns: 1fr 1fr; border-radius: 26px; gap: 4px; }
+  .seg.wrap button { border-radius: 22px; }
+  .seg.wrap .thumb { border-radius: 22px; }
+
+  .big { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 18px; color: var(--ink-2); font-weight: 600; margin-left: 6px; }
+  .scale { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 13px; padding: 0 2px; }
+
+  .nav { display: flex; justify-content: center; gap: 14px; margin-top: 24px; }
+
+  .thanks { display: grid; justify-items: center; gap: 14px; padding-top: 8px; }
+  .check {
+    width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(124,245,196,0.14); border: 1px solid rgba(124,245,196,0.5);
+  }
+  .check svg { width: 40px; height: 40px; stroke: var(--mint); stroke-width: 3.2; fill: none;
+    stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; }
+  .step.active .check svg { animation: draw 0.8s 0.2s var(--spring) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 30px); opacity: 0;
+    padding: 12px 20px; border-radius: 999px; font-size: 14px; color: var(--ink);
+    background: rgba(255,143,184,0.18); border: 1px solid rgba(255,143,184,0.5);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    transition: transform 0.45s var(--spring), opacity 0.45s var(--spring);
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .hp { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<div class="water"><span></span><span></span><span></span><span></span></div>
+
+<main class="shell">
+  <header>
+    <div class="eyebrow">Encuesta rápida</div>
+    <h1>Tu huella ecológica</h1>
+    <p class="sub">Seis preguntas · menos de un minuto · anónima</p>
+  </header>
+
+  <div class="dots" id="dots"></div>
+
+  <section class="card glass">
+    <div class="viewport" id="viewport">
+
+      <div class="step" data-key="edad">
+        <div class="num">01 / 06</div>
+        <h2 class="q">¿Cuál es tu rango de edad?</h2>
+        <div class="seg wrap" data-options='["18-24","25-34","35-44","45+"]'></div>
+      </div>
+
+      <div class="step" data-key="transporte">
+        <div class="num">02 / 06</div>
+        <h2 class="q">¿Cómo te movilizas la mayor parte del tiempo?</h2>
+        <div class="seg wrap" data-options='["A pie / bici","Bus","Moto","Auto"]'></div>
+      </div>
+
+      <div class="step" data-key="dias_carne">
+        <div class="num">03 / 06</div>
+        <h2 class="q">¿Cuántos días a la semana comes carne roja?</h2>
+        <div class="big"><span id="carneVal">3</span><small>días</small></div>
+        <input class="range" id="carne" type="range" min="0" max="7" step="1" value="3">
+        <div class="scale"><span>0</span><span>7</span></div>
+      </div>
+
+      <div class="step" data-key="reciclaje">
+        <div class="num">04 / 06</div>
+        <h2 class="q">¿Separas la basura en casa?</h2>
+        <div class="seg" data-options='["Siempre","A veces","Nunca"]'></div>
+      </div>
+
+      <div class="step" data-key="preocupacion">
+        <div class="num">05 / 06</div>
+        <h2 class="q">¿Qué tanto te preocupa el cambio climático?</h2>
+        <p class="hint">1 = nada · 5 = muchísimo</p>
+        <div class="seg" data-options='["1","2","3","4","5"]'></div>
+      </div>
+
+      <div class="step" data-key="comentario">
+        <div class="num">06 / 06</div>
+        <h2 class="q">¿Algo que quieras agregar?</h2>
+        <textarea class="field" id="comentario" maxlength="500" placeholder="Opcional"></textarea>
+        <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+
+      <div class="step" data-key="fin">
+        <div class="thanks">
+          <div class="check"><svg viewBox="0 0 40 40"><path d="M10 21 l7 7 l14 -15"/></svg></div>
+          <h2 class="q">¡Gracias por responder!</h2>
+          <p class="sub">Tu respuesta quedó registrada.</p>
+          <button class="btn" id="again" type="button">Responder otra vez</button>
+        </div>
+      </div>
+
+    </div>
+    <div class="nav" id="nav">
+      <button class="btn" id="back" type="button">Atrás</button>
+      <button class="btn primary" id="next" type="button">Siguiente</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const steps = [...document.querySelectorAll('.step')];
+  const preguntas = steps.length - 1;
+  const r = { dias_carne: 3 };
+  let i = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const dots = $('dots');
+  for (let k = 0; k < preguntas; k++) dots.appendChild(document.createElement('i'));
+
+  // Controles segmentados con "pastilla" deslizante
+  document.querySelectorAll('.seg').forEach((seg) => {
+    const key = seg.closest('.step').dataset.key;
+    const thumb = document.createElement('span');
+    thumb.className = 'thumb';
+    seg.appendChild(thumb);
+    JSON.parse(seg.dataset.options).forEach((op) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = op;
+      b.onclick = () => {
+        seg.querySelectorAll('button').forEach((x) => x.classList.remove('on'));
+        b.classList.add('on'); seg.classList.add('has');
+        thumb.style.width = b.offsetWidth + 'px';
+        thumb.style.height = b.offsetHeight + 'px';
+        thumb.style.top = b.offsetTop + 'px';
+        thumb.style.left = '0px';
+        thumb.style.transform = `translateX(${b.offsetLeft}px)`;
+        r[key] = op;
+        update();
+        setTimeout(() => { if (steps[i].dataset.key === key && i < preguntas - 1) go(1); }, 380);
+      };
+      seg.insertBefore(b, thumb);
+    });
+  });
+
+  const carne = $('carne');
+  const pintarCarne = () => {
+    $('carneVal').textContent = carne.value;
+    carne.style.setProperty('--p', (carne.value / 7) * 100 + '%');
+    r.dias_carne = Number(carne.value);
+  };
+  carne.oninput = pintarCarne; pintarCarne();
+
+  function valido(k) {
+    const key = steps[k].dataset.key;
+    return key === 'comentario' || key === 'dias_carne' || r[key] !== undefined;
+  }
+
+  function update() {
+    steps.forEach((s, k) => {
+      s.classList.toggle('active', k === i);
+      s.classList.toggle('left', k < i);
+    });
+    [...dots.children].forEach((d, k) => {
+      d.className = k === i ? 'now' : k < i ? 'done' : '';
+    });
+    const fin = i === preguntas;
+    $('nav').style.display = fin ? 'none' : 'flex';
+    dots.style.opacity = fin ? 0 : 1;
+    $('back').disabled = i === 0;
+    $('next').textContent = i === preguntas - 1 ? 'Enviar' : 'Siguiente';
+    $('next').disabled = !valido(i);
+  }
+
+  function go(d) { i = Math.max(0, Math.min(preguntas, i + d)); update(); }
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  $('back').onclick = () => go(-1);
+  $('next').onclick = async () => {
+    if (i < preguntas - 1) return go(1);
+    const btn = $('next'); btn.disabled = true; btn.textContent = 'Enviando…';
+    try {
+      const res = await fetch('/api/respuestas', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...r, preocupacion: Number(r.preocupacion), comentario: $('comentario').value, web: $('web').value })
+      });
+      if (!res.ok) throw new Error();
+      go(1);
+    } catch {
+      toast('No se pudo enviar. Intenta de nuevo.');
+      update();
+    }
+  };
+
+  $('again').onclick = () => {
+    for (const k of Object.keys(r)) delete r[k];
+    document.querySelectorAll('.seg').forEach((s) => { s.classList.remove('has'); s.querySelectorAll('button').forEach((b) => b.classList.remove('on')); });
+    carne.value = 3; pintarCarne(); $('comentario').value = '';
+    i = 0; update();
+  };
+
+  window.addEventListener('resize', () => document.querySelectorAll('.seg button.on').forEach((b) => {
+    const t = b.parentElement.querySelector('.thumb');
+    t.style.width = b.offsetWidth + 'px'; t.style.top = b.offsetTop + 'px'; t.style.transform = `translateX(${b.offsetLeft}px)`;
+  }));
+
+  update();
+</script>
+</body>
+</html>
