@@ -186,7 +186,34 @@
     }
   ];
 
-  const api = { BLOQUES };
+  // Texto de cada pregunta de la guía (una pantalla por código)
+  const PREGUNTAS = {
+    'I1': 'Datos de la entrevista', 'I2': '¿Dónde está la finca?', 'I3': 'Coordenadas y altitud de la finca',
+    'I4': '¿En qué zona agroecológica está la finca?', 'I5': '¿Quién responde la entrevista?',
+    'I6': '¿La familia da su consentimiento para la entrevista?',
+    'S1–S3': '¿Quiénes viven y comen en este hogar?', 'S4': '¿Alguien trabaja fuera de la finca o migró?',
+    'S5': '¿Contrata jornaleros?', 'S6': '¿Recibe bonos, pensiones o remesas?',
+    'S7': '¿Con qué servicios cuenta el hogar?', 'S8': '¿Quién toma las decisiones?',
+    'A1–A3': '¿Qué parcelas maneja y qué sembró en cada una?', 'A1': '¿Paga arriendo por alguna tierra?',
+    'A4': '¿Cómo trabaja su cultivo principal?', 'A5, A7': '¿Cuánto produjo el último año y qué hizo con la producción?',
+    'A6': '¿Qué animales tiene?', 'A8': '¿Cuánto gastó en insumos en el año?', 'A9': '¿Dónde y a quién vende?',
+    'A10': '¿Qué ha cambiado en la finca en los últimos 10 a 20 años?',
+    'T1': '¿Qué herramientas, equipos e instalaciones tiene?', 'T2': '¿Cómo prepara el suelo?', 'T3': '¿Cómo riega?',
+    'T4': '¿Qué semilla usa?', 'T5': '¿Qué fertilizantes químicos y plaguicidas usa?',
+    'T6': '¿Recibió asistencia técnica en los últimos dos años?', 'T7': '¿Tiene crédito para la finca?',
+    'T8': '¿Usa el celular o internet para la finca?',
+    'E1': '¿Cómo mantiene la fertilidad del suelo?', 'E2': '¿Tiene problemas de erosión? ¿Qué hace para evitarla?',
+    'E3': 'Frente a hace 10 años, ¿cómo rinden sus cosechas?', 'E4': '¿De dónde viene el agua y alcanza todo el año?',
+    'E5': '¿Cuánta energía usa al mes?', 'E6': '¿Qué hace con los residuos?',
+    'E7': '¿Tiene bosque, páramo o vegetación nativa?', 'E8': '¿Ha notado cambios en el clima?',
+    'E9': '¿Qué parte de lo que come la familia sale de la finca?',
+    'C1': '¿Cómo se identifica la familia?', 'C2': '¿Qué prácticas de los mayores mantiene?',
+    'C3': '¿En qué organizaciones participa?', 'C4': '¿Participa en mingas, cambiamanos o prestamanos?',
+    'C5': '¿Qué parte de la producción destina a fiestas u ofrendas?', 'C6': '¿Algún hijo o hija seguirá en la finca?',
+    'C7': '¿Cuáles son los principales problemas y qué cambiaría primero?'
+  };
+
+  const api = { BLOQUES, PREGUNTAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ENTREVISTA = api;
 })(this);

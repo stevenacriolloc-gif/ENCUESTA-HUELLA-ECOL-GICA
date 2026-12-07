@@ -3,42 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e3a28">
+<meta name="theme-color" content="#565b21">
 <title>Entrevista · Sistemas de producción</title>
 <link rel="stylesheet" href="/app.css">
 <style>
-  body { min-height: 100dvh; padding: 32px 18px 40px; }
-  .shell { width: min(640px, 100%); margin: 0 auto; display: grid; gap: 22px; justify-items: center; }
+  body { min-height: 100dvh; display: grid; place-items: center; padding: 28px 18px; }
+  .shell { width: min(560px, 100%); display: grid; gap: 22px; justify-items: center; }
 
   header { text-align: center; display: grid; gap: 8px; }
   .eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); font-weight: 600; }
-  h1 { margin: 0; font-size: clamp(28px, 6vw, 36px); font-weight: 700; letter-spacing: -.02em; }
+  h1 { margin: 0; font-size: clamp(24px, 5.6vw, 32px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
   .sub { margin: 0; color: var(--ink-2); font-size: 15px; }
 
-  /* Progreso en puntos */
-  .dots { display: flex; gap: 8px; justify-content: center; }
+  /* Progreso: un punto por bloque */
+  .dots { display: flex; gap: 8px; justify-content: center; transition: opacity .4s var(--spring); }
   .dots i { width: 8px; height: 8px; border-radius: 8px; background: rgba(255,255,255,.22); transition: width .45s var(--spring), background .45s var(--spring); }
-  .dots i.pasado { background: rgba(126,226,168,.55); }
+  .dots i.pasado { background: rgba(228,231,122,.55); }
   .dots i.now { width: 26px; background: var(--green); }
 
-  .card { width: 100%; padding: 30px 24px 26px; overflow: hidden; }
-  .block { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; animation: entrar .55s var(--spring) both; }
-  .block.atras { animation-name: entrarAtras; }
-  @keyframes entrar { from { opacity: 0; transform: translateX(40px); } }
-  @keyframes entrarAtras { from { opacity: 0; transform: translateX(-40px); } }
-  .f { grid-column: 1 / -1; }
-  .f.half { grid-column: span 1; }
-  @media (max-width: 480px) { .f.half { grid-column: 1 / -1; } .card { padding: 24px 16px 22px; } }
+  .card { width: 100%; padding: 28px 24px 24px; overflow: hidden; transition: background .5s var(--spring), border-color .5s var(--spring); }
+  .card.bare { background: transparent; border-color: transparent; overflow: visible; }
+  .viewport { display: grid; gap: 20px; animation: entrar .55s var(--spring) both; }
+  .viewport.atras { animation-name: entrarAtras; }
+  @keyframes entrar { from { opacity: 0; transform: translateX(40px) scale(.98); } }
+  @keyframes entrarAtras { from { opacity: 0; transform: translateX(-40px) scale(.98); } }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+  .row2 > .f:not(.half) { grid-column: 1 / -1; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } .card { padding: 24px 16px 20px; } }
 
   .rep { display: grid; gap: 12px; }
   .rep-item { border: 1px solid var(--line); border-radius: 20px; padding: 16px; background: rgba(255,255,255,.03); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; animation: entrar .45s var(--spring) both; }
   .rep-item .rh { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 650; }
   .rep-item .rh button { appearance: none; border: 0; background: none; color: var(--ink-3); font: 600 13px inherit; font-family: inherit; cursor: pointer; }
   .rep-item .rh button:hover { color: var(--danger); }
-  .rep-item .sub2 { grid-column: span 1; }
   .rep-item .sub2 .label { font-size: 13px; margin-bottom: 6px; }
   .rep-item .sub2 .input, .rep-item .sub2 .select { height: 44px; font-size: 15px; }
-  @media (max-width: 480px) { .rep-item .sub2 { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .rep-item { grid-template-columns: 1fr; } }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid2 .label { font-size: 13px; margin-bottom: 4px; }
@@ -46,11 +46,32 @@
   .geo + .btn { margin-top: 10px; height: 42px; font-size: 14px; }
   @media (max-width: 480px) { .geo { grid-template-columns: 1fr; } }
 
-  .err { grid-column: 1 / -1; color: var(--danger); font-size: 14px; text-align: center; min-height: 20px; }
+  .err { color: var(--danger); font-size: 14px; text-align: center; min-height: 20px; }
   .nav { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
 
-  .done { text-align: center; display: grid; gap: 14px; justify-items: center; padding: 10px 0 4px; animation: entrar .55s var(--spring) both; }
-  .ok { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); border: 1px solid rgba(126,226,168,.5); }
+  /* Inicio: botón circular que respira */
+  .inicio { display: grid; justify-items: center; gap: 30px; padding: 26px 0 10px; }
+  .breathe {
+    position: relative; width: 168px; height: 168px; border-radius: 50%; cursor: pointer;
+    appearance: none; border: 1px solid rgba(228,231,122,.7); background: rgba(228,231,122,.16); color: var(--ink);
+    font: 650 20px/1 inherit; font-family: inherit; letter-spacing: .02em;
+    animation: respirar 4.2s ease-in-out infinite;
+    transition: background .4s var(--spring);
+  }
+  .breathe:hover { background: rgba(228,231,122,.24); }
+  .breathe:active { animation-play-state: paused; transform: scale(.95); }
+  .breathe::before, .breathe::after {
+    content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(228,231,122,.55);
+    animation: halo 4.2s ease-out infinite; pointer-events: none;
+  }
+  .breathe::after { animation-delay: 2.1s; }
+  @keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  @keyframes halo { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.55); opacity: 0; } }
+  .meta { display: flex; gap: 22px; justify-content: center; color: var(--ink-3); font-size: 13px; }
+  .meta b { display: block; color: var(--ink); font-size: 20px; font-weight: 700; }
+
+  .done { text-align: center; display: grid; gap: 14px; justify-items: center; padding: 10px 0 4px; }
+  .ok { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); border: 1px solid rgba(228,231,122,.5); }
   .ok svg { width: 38px; stroke: var(--green); stroke-width: 3.2; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: trazo .8s .2s var(--spring) forwards; }
   @keyframes trazo { to { stroke-dashoffset: 0; } }
   .done h2 { margin: 0; font-size: 22px; }
@@ -63,7 +84,7 @@
 <main class="shell">
   <header id="head"></header>
   <div class="dots" id="steps"></div>
-  <section class="card glass">
+  <section class="card glass" id="card">
     <div id="body"></div>
     <div class="nav" id="nav">
       <button class="btn" id="back" type="button">Atrás</button>

@@ -96,6 +96,7 @@ app.post('/api/entrevistas', async (req, res) => {
   if (!d || !codigo) return res.status(400).json({ ok: false, error: 'Falta el código de la finca' });
   if (d.consentimiento !== 'Sí') return res.status(400).json({ ok: false, error: 'Sin consentimiento no se guarda la entrevista' });
   d.codigo_finca = codigo;
+  delete d._paso;
   try {
     const { rows } = await pool.query(
       `INSERT INTO entrevistas (codigo_finca, comunidad, datos) VALUES ($1, $2, $3)

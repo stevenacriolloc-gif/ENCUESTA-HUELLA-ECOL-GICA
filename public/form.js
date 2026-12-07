@@ -1,5 +1,7 @@
 (function () {
   const B = window.ENTREVISTA.BLOQUES;
+  const PREG = window.ENTREVISTA.PREGUNTAS;
+  let avanceAuto = null;
   const CLAVE = 'entrevista_borrador_v1';
   const $ = (id) => document.getElementById(id);
   const h = (tag, attrs = {}, ...hijos) => {
@@ -14,7 +16,7 @@
   };
 
   let datos = {};
-  let paso = 0;
+  let paso = -1;
   try { datos = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch { datos = {}; }
   let habiaBorrador = !!datos.codigo_finca;
   if (!datos.fecha) datos.fecha = new Date().toISOString().slice(0, 10);
@@ -48,6 +50,7 @@
         obj[k] = obj[k] === op ? '' : op;
         [...cont.children].forEach((x) => x.classList.toggle('on', x.textContent === obj[k]));
         guardarBorrador();
+        if (obj[k] && avanceAuto) avanceAuto(obj, k);
       };
       cont.append(b);
     });
@@ -152,34 +155,78 @@
     return cont;
   }
 
-  // ---------- Navegación ----------
+  // ---------- Pantallas: una pregunta de la guía por pantalla ----------
+  const P = [];
+  B.forEach((b, bi) => b.campos.forEach((c) => {
+    const ult = P[P.length - 1];
+    if (ult && ult.bi === bi && ult.c === c.c) ult.campos.push(c);
+    else P.push({ bi, c: c.c, campos: [c] });
+  }));
+
   const steps = $('steps');
   B.forEach(() => steps.append(h('i')));
   let direccion = 1;
 
   function validar() {
-    if (paso === 0) {
-      if (!String(datos.codigo_finca || '').trim()) return 'Escribe el código de la finca.';
-      if (datos.consentimiento !== 'Sí') return 'Sin consentimiento informado no se puede continuar.';
-    }
+    const ks = P[paso].campos.map((c) => c.k);
+    if (ks.includes('codigo_finca') && !String(datos.codigo_finca || '').trim()) return 'Escribe el código de la finca.';
+    if (ks.includes('consentimiento') && datos.consentimiento !== 'Sí') return 'Sin consentimiento informado no se puede continuar.';
     return '';
   }
 
-  function render() {
-    const b = B[paso];
+  function cabecera(eyebrow, titulo, sub) {
     $('head').innerHTML = '';
-    $('head').append(h('div', { class: 'eyebrow' }, `${b.n} · Entrevista`), h('h1', {}, b.titulo), h('p', { class: 'sub' }, b.intro));
+    $('head').append(h('div', { class: 'eyebrow' }, eyebrow), h('h1', {}, titulo));
+    if (sub) $('head').append(h('p', { class: 'sub' }, sub));
+  }
+
+  function inicio() {
+    paso = -1;
+    avanceAuto = null;
+    cabecera('Entrevista', 'Sistemas de producción', 'Análisis de la finca familiar con enfoque sistémico');
+    steps.style.opacity = 0;
+    $('card').classList.add('bare');
+    $('nav').style.display = 'none';
+    const btn = h('button', { class: 'breathe', type: 'button' }, habiaBorrador ? 'Continuar' : 'Iniciar');
+    btn.onclick = () => { paso = habiaBorrador && datos._paso ? Math.min(datos._paso, P.length - 1) : 0; direccion = 1; render(); };
     $('body').innerHTML = '';
-    $('body').append(h('div', { class: `block${direccion < 0 ? ' atras' : ''}` },
-      b.campos.map((c) => h('div', { class: `f${c.half ? ' half' : ''}` }, etiqueta(c), control(datos, c))),
-      h('div', { class: 'err', id: 'err' })));
+    $('body').append(h('div', { class: 'inicio' }, btn,
+      h('div', { class: 'meta' },
+        h('div', {}, h('b', {}, String(P.length)), 'preguntas'),
+        h('div', {}, h('b', {}, String(B.length)), 'bloques'),
+        h('div', {}, h('b', {}, '60–90'), 'minutos'))));
     $('draft').innerHTML = '';
-    if (paso === 0 && habiaBorrador) $('draft').append(h('div', { class: 'draft' }, 'Se recuperó un borrador guardado en este equipo. ',
+    if (habiaBorrador) $('draft').append(h('div', { class: 'draft' }, `Hay un borrador de la finca ${datos.codigo_finca}. `,
       h('button', { type: 'button', onclick: nueva }, 'Empezar de cero')));
-    [...steps.children].forEach((s, i) => { s.className = i === paso ? 'now' : i < paso ? 'pasado' : ''; });
-    $('back').disabled = paso === 0;
-    $('next').textContent = paso === B.length - 1 ? 'Guardar entrevista' : 'Siguiente';
-    $('nav').style.display = '';
+  }
+
+  function render() {
+    const pan = P[paso], b = B[pan.bi];
+    const enBloque = P.filter((x) => x.bi === pan.bi), k = enBloque.indexOf(pan) + 1;
+    cabecera(`${b.n} · ${b.titulo} · ${pan.c}`, PREG[pan.c] || pan.campos[0].l, `Pregunta ${paso + 1} de ${P.length}`);
+    steps.style.opacity = 1;
+    [...steps.children].forEach((s, i) => { s.className = i === pan.bi ? 'now' : i < pan.bi ? 'pasado' : ''; });
+    $('card').classList.remove('bare');
+    $('draft').innerHTML = '';
+
+    const solo = pan.campos.length === 1;
+    const cont = h('div', { class: `viewport${direccion < 0 ? ' atras' : ''}` },
+      h('div', { class: solo ? '' : 'row2' },
+        pan.campos.map((c) => h('div', { class: `f${c.half ? ' half' : ''}` }, solo && c.t !== 'repeat' ? null : h('div', { class: 'label' }, c.l), control(datos, c)))),
+      h('div', { class: 'err', id: 'err' }));
+    $('body').innerHTML = '';
+    $('body').append(cont);
+
+    // Avance automático en preguntas de una sola opción
+    avanceAuto = solo && pan.campos[0].t === 'seg'
+      ? (obj, key) => setTimeout(() => { if (P[paso] === pan && !(key === 'consentimiento' && obj[key] !== 'Sí')) siguiente(); }, 380)
+      : null;
+
+    $('nav').style.display = 'flex';
+    $('back').disabled = false;
+    $('next').disabled = false;
+    $('next').textContent = paso === P.length - 1 ? 'Guardar entrevista' : 'Siguiente';
+    datos._paso = paso; guardarBorrador();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -187,39 +234,41 @@
     datos = { fecha: new Date().toISOString().slice(0, 10) };
     habiaBorrador = false;
     try { localStorage.removeItem(CLAVE); } catch {}
-    paso = 0; direccion = -1; render();
+    direccion = -1; inicio();
   }
 
-  $('back').onclick = () => { if (paso > 0) { paso--; direccion = -1; render(); } };
-  $('next').onclick = async () => {
+  async function siguiente() {
     const e = validar();
     if (e) { $('err').textContent = e; return; }
-    if (paso < B.length - 1) { paso++; direccion = 1; render(); return; }
+    if (paso < P.length - 1) { paso++; direccion = 1; render(); return; }
     const btn = $('next');
     btn.disabled = true; btn.textContent = 'Guardando…';
     try {
-      const res = await fetch('/api/entrevistas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ datos }) });
+      const enviar = { ...datos }; delete enviar._paso;
+      const res = await fetch('/api/entrevistas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ datos: enviar }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok || !j.ok) throw new Error(j.error || 'No se pudo guardar');
       const codigo = datos.codigo_finca;
       try { localStorage.removeItem(CLAVE); } catch {}
+      habiaBorrador = false;
       $('nav').style.display = 'none';
-      $('draft').innerHTML = '';
       [...steps.children].forEach((s) => (s.className = 'pasado'));
-      $('head').innerHTML = '';
-      $('head').append(h('div', { class: 'eyebrow' }, 'Entrevista'), h('h1', {}, 'Sistemas de producción'));
+      cabecera('Entrevista', 'Sistemas de producción');
       $('body').innerHTML = '';
-      $('body').append(h('div', { class: 'done' },
+      $('body').append(h('div', { class: 'viewport' }, h('div', { class: 'done' },
         h('div', { class: 'ok' }),
         h('h2', {}, j.actualizada ? 'Entrevista actualizada' : 'Entrevista guardada'),
         h('p', {}, `Finca ${codigo}. Quedó registrada en la base de datos.`),
-        h('button', { class: 'btn primary', type: 'button', onclick: () => { nueva(); } }, 'Nueva entrevista')));
+        h('button', { class: 'btn primary', type: 'button', onclick: () => { datos = { fecha: new Date().toISOString().slice(0, 10) }; inicio(); } }, 'Nueva entrevista'))));
       $('body').querySelector('.ok').innerHTML = '<svg viewBox="0 0 34 34"><path d="M8 18 l6 6 l12 -13"/></svg>';
     } catch (err) {
       $('err').textContent = `${err.message}. El borrador sigue guardado en este equipo; intenta de nuevo.`;
       btn.disabled = false; btn.textContent = 'Guardar entrevista';
     }
-  };
+  }
 
-  render();
+  $('back').onclick = () => { if (paso > 0) { paso--; direccion = -1; render(); } else { direccion = -1; inicio(); } };
+  $('next').onclick = siguiente;
+
+  inicio();
 })();
