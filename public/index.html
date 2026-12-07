@@ -3,75 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbfcfa">
+<meta name="theme-color" content="#0e3a28">
 <title>Entrevista · Sistemas de producción</title>
 <link rel="stylesheet" href="/app.css">
 <style>
-  .top { position: sticky; top: 0; z-index: 5; background: rgba(251,252,250,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .top-in { width: min(680px, 100%); margin: 0 auto; padding: 14px 20px 12px; display: grid; gap: 10px; justify-items: center; }
-  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
-  .steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; max-width: 360px; }
-  .steps i { height: 4px; border-radius: 4px; background: var(--line); transition: background .5s var(--spring); }
-  .steps i.pasado { background: var(--green-2); opacity: .45; }
-  .steps i.now { background: var(--green); }
+  body { min-height: 100dvh; padding: 32px 18px 40px; }
+  .shell { width: min(640px, 100%); margin: 0 auto; display: grid; gap: 22px; justify-items: center; }
 
-  main { width: min(680px, 100%); margin: 0 auto; padding: 28px 20px 120px; }
-  .head { text-align: center; margin-bottom: 30px; }
-  .head small { color: var(--green); font-weight: 650; font-size: 13px; letter-spacing: .04em; }
-  .head h1 { margin: 6px 0 6px; font-size: clamp(28px, 7vw, 38px); letter-spacing: -.025em; font-weight: 700; }
-  .head p { margin: 0; color: var(--ink-2); }
+  header { text-align: center; display: grid; gap: 8px; }
+  .eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); font-weight: 600; }
+  h1 { margin: 0; font-size: clamp(28px, 6vw, 36px); font-weight: 700; letter-spacing: -.02em; }
+  .sub { margin: 0; color: var(--ink-2); font-size: 15px; }
 
+  /* Progreso en puntos */
+  .dots { display: flex; gap: 8px; justify-content: center; }
+  .dots i { width: 8px; height: 8px; border-radius: 8px; background: rgba(255,255,255,.22); transition: width .45s var(--spring), background .45s var(--spring); }
+  .dots i.pasado { background: rgba(126,226,168,.55); }
+  .dots i.now { width: 26px; background: var(--green); }
+
+  .card { width: 100%; padding: 30px 24px 26px; overflow: hidden; }
   .block { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; animation: entrar .55s var(--spring) both; }
   .block.atras { animation-name: entrarAtras; }
-  @keyframes entrar { from { opacity: 0; transform: translateX(24px); } }
-  @keyframes entrarAtras { from { opacity: 0; transform: translateX(-24px); } }
+  @keyframes entrar { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes entrarAtras { from { opacity: 0; transform: translateX(-40px); } }
   .f { grid-column: 1 / -1; }
   .f.half { grid-column: span 1; }
-  @media (max-width: 480px) { .f.half { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .f.half { grid-column: 1 / -1; } .card { padding: 24px 16px 22px; } }
 
   .rep { display: grid; gap: 12px; }
-  .rep-item { border: 1px solid var(--line); border-radius: var(--r); padding: 16px; background: var(--card); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; animation: entrar .45s var(--spring) both; }
-  .rep-item header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 650; }
-  .rep-item header button { appearance: none; border: 0; background: none; color: var(--ink-3); font: 500 13px inherit; font-family: inherit; cursor: pointer; }
-  .rep-item header button:hover { color: var(--danger); }
-  .rep-item .sub { grid-column: span 1; }
-  .rep-item .sub .label { font-size: 13px; margin-bottom: 6px; }
-  .rep-item .sub .input, .rep-item .sub .select { height: 44px; font-size: 15px; }
-  @media (max-width: 480px) { .rep-item .sub { grid-column: 1 / -1; } }
+  .rep-item { border: 1px solid var(--line); border-radius: 20px; padding: 16px; background: rgba(255,255,255,.03); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; animation: entrar .45s var(--spring) both; }
+  .rep-item .rh { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 650; }
+  .rep-item .rh button { appearance: none; border: 0; background: none; color: var(--ink-3); font: 600 13px inherit; font-family: inherit; cursor: pointer; }
+  .rep-item .rh button:hover { color: var(--danger); }
+  .rep-item .sub2 { grid-column: span 1; }
+  .rep-item .sub2 .label { font-size: 13px; margin-bottom: 6px; }
+  .rep-item .sub2 .input, .rep-item .sub2 .select { height: 44px; font-size: 15px; }
+  @media (max-width: 480px) { .rep-item .sub2 { grid-column: 1 / -1; } }
 
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .grid2 .label { font-size: 13px; margin-bottom: 4px; }
   .geo { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .geo + .btn { margin-top: 10px; height: 40px; font-size: 14px; }
+  .geo + .btn { margin-top: 10px; height: 42px; font-size: 14px; }
   @media (max-width: 480px) { .geo { grid-template-columns: 1fr; } }
 
   .err { grid-column: 1 / -1; color: var(--danger); font-size: 14px; text-align: center; min-height: 20px; }
+  .nav { display: flex; justify-content: center; gap: 14px; margin-top: 18px; }
 
-  .nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(251,252,250,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
-  .nav-in { width: min(680px, 100%); margin: 0 auto; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 12px; }
-
-  .done { text-align: center; display: grid; gap: 14px; justify-items: center; padding-top: 40px; animation: entrar .55s var(--spring) both; }
-  .ok { width: 76px; height: 76px; border-radius: 50%; background: var(--green-soft); display: grid; place-items: center; }
-  .ok svg { width: 34px; stroke: var(--green); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: trazo .7s .15s var(--spring) forwards; }
+  .done { text-align: center; display: grid; gap: 14px; justify-items: center; padding: 10px 0 4px; animation: entrar .55s var(--spring) both; }
+  .ok { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); border: 1px solid rgba(126,226,168,.5); }
+  .ok svg { width: 38px; stroke: var(--green); stroke-width: 3.2; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: trazo .8s .2s var(--spring) forwards; }
   @keyframes trazo { to { stroke-dashoffset: 0; } }
-  .done h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+  .done h2 { margin: 0; font-size: 22px; }
   .done p { margin: 0; color: var(--ink-2); }
-  .draft { text-align: center; font-size: 13px; color: var(--ink-3); margin-top: 28px; }
+  .draft { text-align: center; font-size: 13px; color: var(--ink-3); }
   .draft button { appearance: none; border: 0; background: none; color: var(--green); font: 600 13px inherit; font-family: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in">
-  <div class="eyebrow">Entrevista · Sistemas de producción</div>
-  <div class="steps" id="steps"></div>
-</div></div>
-
-<main id="main"></main>
-
-<div class="nav" id="nav"><div class="nav-in">
-  <button class="btn" id="back" type="button">Atrás</button>
-  <button class="btn primary" id="next" type="button">Siguiente</button>
-</div></div>
+<main class="shell">
+  <header id="head"></header>
+  <div class="dots" id="steps"></div>
+  <section class="card glass">
+    <div id="body"></div>
+    <div class="nav" id="nav">
+      <button class="btn" id="back" type="button">Atrás</button>
+      <button class="btn primary" id="next" type="button">Siguiente</button>
+    </div>
+  </section>
+  <div id="draft"></div>
+</main>
 
 <script src="/schema.js"></script>
 <script src="/form.js"></script>

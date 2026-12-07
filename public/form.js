@@ -141,8 +141,8 @@
         const quitar = h('button', { type: 'button' }, 'Quitar');
         quitar.onclick = () => { lista.splice(i, 1); guardarBorrador(); pintar(); };
         cont.append(h('div', { class: 'rep-item' },
-          h('header', {}, `${nombre[0].toUpperCase()}${nombre.slice(1)} ${i + 1}`, quitar),
-          def.f.map((s) => h('div', { class: 'sub' }, h('div', { class: 'label' }, s.l), control(item, s)))));
+          h('div', { class: 'rh' }, `${nombre[0].toUpperCase()}${nombre.slice(1)} ${i + 1}`, quitar),
+          def.f.map((s) => h('div', { class: 'sub2' }, h('div', { class: 'label' }, s.l), control(item, s)))));
       });
       const add = h('button', { class: 'btn ghost', type: 'button' }, `+ ${def.add}`);
       add.onclick = () => { lista.push({}); guardarBorrador(); pintar(); };
@@ -167,18 +167,15 @@
 
   function render() {
     const b = B[paso];
-    const main = $('main');
-    main.innerHTML = '';
-    main.append(
-      h('div', { class: 'head' }, h('small', {}, b.n), h('h1', {}, b.titulo), h('p', {}, b.intro)),
-      h('div', { class: `block${direccion < 0 ? ' atras' : ''}` },
-        b.campos.map((c) => h('div', { class: `f${c.half ? ' half' : ''}` }, etiqueta(c), control(datos, c))),
-        h('div', { class: 'err', id: 'err' })),
-      paso === 0 && habiaBorrador
-        ? h('div', { class: 'draft' }, 'Se recuperó un borrador guardado en este equipo. ',
-            h('button', { type: 'button', onclick: nueva }, 'Empezar de cero'))
-        : null
-    );
+    $('head').innerHTML = '';
+    $('head').append(h('div', { class: 'eyebrow' }, `${b.n} · Entrevista`), h('h1', {}, b.titulo), h('p', { class: 'sub' }, b.intro));
+    $('body').innerHTML = '';
+    $('body').append(h('div', { class: `block${direccion < 0 ? ' atras' : ''}` },
+      b.campos.map((c) => h('div', { class: `f${c.half ? ' half' : ''}` }, etiqueta(c), control(datos, c))),
+      h('div', { class: 'err', id: 'err' })));
+    $('draft').innerHTML = '';
+    if (paso === 0 && habiaBorrador) $('draft').append(h('div', { class: 'draft' }, 'Se recuperó un borrador guardado en este equipo. ',
+      h('button', { type: 'button', onclick: nueva }, 'Empezar de cero')));
     [...steps.children].forEach((s, i) => { s.className = i === paso ? 'now' : i < paso ? 'pasado' : ''; });
     $('back').disabled = paso === 0;
     $('next').textContent = paso === B.length - 1 ? 'Guardar entrevista' : 'Siguiente';
@@ -207,14 +204,17 @@
       const codigo = datos.codigo_finca;
       try { localStorage.removeItem(CLAVE); } catch {}
       $('nav').style.display = 'none';
+      $('draft').innerHTML = '';
       [...steps.children].forEach((s) => (s.className = 'pasado'));
-      $('main').innerHTML = '';
-      $('main').append(h('div', { class: 'done' },
+      $('head').innerHTML = '';
+      $('head').append(h('div', { class: 'eyebrow' }, 'Entrevista'), h('h1', {}, 'Sistemas de producción'));
+      $('body').innerHTML = '';
+      $('body').append(h('div', { class: 'done' },
         h('div', { class: 'ok' }),
-        h('h1', {}, j.actualizada ? 'Entrevista actualizada' : 'Entrevista guardada'),
+        h('h2', {}, j.actualizada ? 'Entrevista actualizada' : 'Entrevista guardada'),
         h('p', {}, `Finca ${codigo}. Quedó registrada en la base de datos.`),
         h('button', { class: 'btn primary', type: 'button', onclick: () => { nueva(); } }, 'Nueva entrevista')));
-      $('main').querySelector('.ok').innerHTML = '<svg viewBox="0 0 34 34"><path d="M8 18 l6 6 l12 -13"/></svg>';
+      $('body').querySelector('.ok').innerHTML = '<svg viewBox="0 0 34 34"><path d="M8 18 l6 6 l12 -13"/></svg>';
     } catch (err) {
       $('err').textContent = `${err.message}. El borrador sigue guardado en este equipo; intenta de nuevo.`;
       btn.disabled = false; btn.textContent = 'Guardar entrevista';
