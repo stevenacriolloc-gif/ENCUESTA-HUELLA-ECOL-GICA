@@ -1,12 +1,14 @@
-# Encuesta · Huella ecológica
+# Entrevista · Sistemas de producción (huella ecológica)
 
-Encuesta web (Node.js + Express) desplegada en Render. Cada respuesta se guarda en **PostgreSQL** (Render), se copia a **Google Sheets** y alimenta un **dashboard en vivo**.
+Entrevista semiestructurada a familias productoras según el enfoque sistémico de Apollin y Eberhart (1999), con bloques social, agrícola, tecnológico, ecológico y cultural. Cada entrevista se guarda en **PostgreSQL** (tabla `entrevistas`, datos en JSONB), se copia a **Google Sheets** (pestaña `Entrevistas`) y alimenta un **dashboard** con los indicadores de la matriz (UTH, VAN, ingreso por UTH frente al umbral de reposición, etc.).
+
+El esquema de preguntas está en `public/schema.js` y el cálculo de indicadores en `lib/indicadores.js`. Variables opcionales: `NORMA_UTH` (300 jornadas), `SBU` (482 USD), `UMBRAL_REPOSICION`, `UMBRAL_SOBREVIVENCIA`.
 
 ## Rutas
 
 | Ruta | Contenido |
 |---|---|
-| `/` | Encuesta (6 preguntas) |
+| `/` | Entrevista (bloques 0 a 5); guarda borrador en el equipo |
 | `/dashboard` | Dashboard en vivo (protegido con contraseña) |
 | `/api/export.csv` | Descarga de todas las respuestas (protegido) |
 | `/health` | Estado del servicio |

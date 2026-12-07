@@ -1,13 +1,15 @@
 const express = require('express');
 const path = require('path');
 const { Pool } = require('pg');
+const { BLOQUES } = require('./public/schema.js');
+const ind = require('./lib/indicadores');
 
 const PORT = process.env.PORT || 3000;
 const DATABASE_URL = process.env.DATABASE_URL;
 const DASHBOARD_PASSWORD = process.env.DASHBOARD_PASSWORD || '';
 const SHEETS_WEBHOOK_URL = process.env.SHEETS_WEBHOOK_URL || '';
 const SHEETS_TOKEN = process.env.SHEETS_TOKEN || '';
-const SHEET_LINK = process.env.SHEET_LINK || ''; // enlace para abrir la hoja desde el dashboard
+const SHEET_LINK = process.env.SHEET_LINK || '';
 
 if (!DATABASE_URL) {
   console.error('Falta la variable DATABASE_URL');
@@ -15,44 +17,57 @@ if (!DATABASE_URL) {
 }
 
 const isLocal = /localhost|127\.0\.0\.1/.test(DATABASE_URL);
-const pool = new Pool({
-  connectionString: DATABASE_URL,
-  ssl: isLocal ? false : { rejectUnauthorized: false }
-});
-
-// Opciones válidas (deben coincidir con public/index.html)
-const OPCIONES = {
-  edad: ['18-24', '25-34', '35-44', '45+'],
-  transporte: ['A pie / bici', 'Bus', 'Moto', 'Auto'],
-  reciclaje: ['Siempre', 'A veces', 'Nunca']
-};
+const pool = new Pool({ connectionString: DATABASE_URL, ssl: isLocal ? false : { rejectUnauthorized: false } });
 
 async function initDb() {
   await pool.query(`
-    CREATE TABLE IF NOT EXISTS respuestas (
-      id           SERIAL PRIMARY KEY,
-      creado       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      edad         TEXT NOT NULL,
-      transporte   TEXT NOT NULL,
-      dias_carne   INTEGER NOT NULL,
-      reciclaje    TEXT NOT NULL,
-      preocupacion INTEGER NOT NULL,
-      comentario   TEXT
+    CREATE TABLE IF NOT EXISTS entrevistas (
+      id            SERIAL PRIMARY KEY,
+      codigo_finca  TEXT UNIQUE NOT NULL,
+      creado        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      actualizado   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      comunidad     TEXT,
+      datos         JSONB NOT NULL
     );
   `);
 }
 
-// Copia a Google Sheets mediante el Apps Script publicado como aplicación web
-async function enviarASheets(fila) {
+// Convierte una entrevista en una fila plana (Google Sheets y CSV)
+const CAMPOS = BLOQUES.flatMap((b) => b.campos);
+function aplanar(fila) {
+  const d = fila.datos || {};
+  const o = { id: fila.id, codigo_finca: fila.codigo_finca, creado: new Date(fila.creado).toISOString(), actualizado: new Date(fila.actualizado).toISOString() };
+  for (const c of CAMPOS) {
+    const v = d[c.k];
+    if (c.t === 'geo') {
+      o.latitud = v?.lat ?? ''; o.longitud = v?.lon ?? ''; o.altitud = v?.alt ?? '';
+    } else if (c.t === 'group') {
+      for (const s of c.f) o[`${c.k}_${s.k}`] = v?.[s.k] ?? '';
+    } else if (c.t === 'repeat') {
+      o[`${c.k}_n`] = Array.isArray(v) ? v.length : 0;
+      o[c.k] = Array.isArray(v) && v.length ? JSON.stringify(v) : '';
+    } else if (c.t === 'multi') {
+      o[c.k] = Array.isArray(v) ? v.join('; ') : '';
+    } else if (c.k !== 'codigo_finca') {
+      o[c.k] = v ?? '';
+    }
+  }
+  const i = ind.calcular(d);
+  for (const [k, v] of Object.entries(i)) o[`ind_${k}`] = v ?? '';
+  return o;
+}
+
+async function enviarASheets(plano) {
   if (!SHEETS_WEBHOOK_URL) return;
   try {
     const res = await fetch(SHEETS_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: SHEETS_TOKEN, ...fila }),
+      body: JSON.stringify({ token: SHEETS_TOKEN, ...plano }),
       redirect: 'follow'
     });
-    if (!res.ok) console.error('Sheets respondió', res.status);
+    const txt = await res.text();
+    if (!res.ok || !/"ok":\s*true/.test(txt)) console.error('Sheets:', res.status, txt.slice(0, 200));
   } catch (err) {
     console.error('No se pudo copiar a Sheets:', err.message);
   }
@@ -60,97 +75,53 @@ async function enviarASheets(fila) {
 
 function autenticar(req, res, next) {
   if (!DASHBOARD_PASSWORD) return next();
-  const header = req.headers.authorization || '';
-  const [tipo, valor] = header.split(' ');
+  const [tipo, valor] = (req.headers.authorization || '').split(' ');
   if (tipo === 'Basic' && valor) {
-    const decod = Buffer.from(valor, 'base64').toString();
-    const clave = decod.slice(decod.indexOf(':') + 1);
-    if (clave === DASHBOARD_PASSWORD) return next();
+    const dec = Buffer.from(valor, 'base64').toString();
+    if (dec.slice(dec.indexOf(':') + 1) === DASHBOARD_PASSWORD) return next();
   }
   res.set('WWW-Authenticate', 'Basic realm="Dashboard", charset="UTF-8"');
   return res.status(401).send('Acceso restringido');
 }
 
 const app = express();
-app.use(express.json({ limit: '20kb' }));
+app.use(express.json({ limit: '300kb' }));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
-// Guardar una respuesta
-app.post('/api/respuestas', async (req, res) => {
-  const b = req.body || {};
-  if (b.web) return res.status(201).json({ ok: true }); // honeypot anti-bots
-
-  const diasCarne = Number.parseInt(b.dias_carne, 10);
-  const preocupacion = Number.parseInt(b.preocupacion, 10);
-  const comentario = typeof b.comentario === 'string' ? b.comentario.trim().slice(0, 500) : '';
-
-  const valido =
-    OPCIONES.edad.includes(b.edad) &&
-    OPCIONES.transporte.includes(b.transporte) &&
-    OPCIONES.reciclaje.includes(b.reciclaje) &&
-    Number.isInteger(diasCarne) && diasCarne >= 0 && diasCarne <= 7 &&
-    Number.isInteger(preocupacion) && preocupacion >= 1 && preocupacion <= 5;
-
-  if (!valido) return res.status(400).json({ ok: false, error: 'Respuesta incompleta o inválida' });
-
+// Guardar (o corregir) una entrevista; el código de finca la identifica
+app.post('/api/entrevistas', async (req, res) => {
+  const d = req.body && typeof req.body.datos === 'object' ? req.body.datos : null;
+  const codigo = String(d?.codigo_finca || '').trim().slice(0, 60);
+  if (!d || !codigo) return res.status(400).json({ ok: false, error: 'Falta el código de la finca' });
+  if (d.consentimiento !== 'Sí') return res.status(400).json({ ok: false, error: 'Sin consentimiento no se guarda la entrevista' });
+  d.codigo_finca = codigo;
   try {
     const { rows } = await pool.query(
-      `INSERT INTO respuestas (edad, transporte, dias_carne, reciclaje, preocupacion, comentario)
-       VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, creado`,
-      [b.edad, b.transporte, diasCarne, b.reciclaje, preocupacion, comentario || null]
+      `INSERT INTO entrevistas (codigo_finca, comunidad, datos) VALUES ($1, $2, $3)
+       ON CONFLICT (codigo_finca) DO UPDATE SET datos = EXCLUDED.datos, comunidad = EXCLUDED.comunidad, actualizado = NOW()
+       RETURNING id, codigo_finca, creado, actualizado, datos, (xmax <> 0) AS actualizada`,
+      [codigo, String(d.comunidad || '').slice(0, 120) || null, d]
     );
-    const fila = {
-      id: rows[0].id,
-      creado: rows[0].creado.toISOString(),
-      edad: b.edad,
-      transporte: b.transporte,
-      dias_carne: diasCarne,
-      reciclaje: b.reciclaje,
-      preocupacion,
-      comentario
-    };
-    enviarASheets(fila); // no bloquea la respuesta al usuario
-    res.status(201).json({ ok: true, id: fila.id });
+    enviarASheets(aplanar(rows[0]));
+    res.status(201).json({ ok: true, id: rows[0].id, actualizada: rows[0].actualizada, indicadores: ind.calcular(d) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ ok: false, error: 'Error al guardar' });
   }
 });
 
-// Resumen para el dashboard
+// Entrevistas con sus indicadores, para el dashboard
 app.get('/api/resumen', autenticar, async (_req, res) => {
   try {
-    const q = (sql) => pool.query(sql);
-    const [total, porDia, edad, transporte, carne, reciclaje, preocupacion, ultimos] = await Promise.all([
-      q(`SELECT COUNT(*)::int AS n,
-                COALESCE(AVG(preocupacion),0)::float AS preocupacion,
-                COALESCE(AVG(dias_carne),0)::float AS carne
-         FROM respuestas`),
-      q(`SELECT to_char(creado AT TIME ZONE 'America/Guayaquil','YYYY-MM-DD') AS dia, COUNT(*)::int AS n
-         FROM respuestas GROUP BY 1 ORDER BY 1`),
-      q(`SELECT edad AS k, COUNT(*)::int AS n FROM respuestas GROUP BY 1`),
-      q(`SELECT transporte AS k, COUNT(*)::int AS n FROM respuestas GROUP BY 1`),
-      q(`SELECT dias_carne AS k, COUNT(*)::int AS n FROM respuestas GROUP BY 1`),
-      q(`SELECT reciclaje AS k, COUNT(*)::int AS n FROM respuestas GROUP BY 1`),
-      q(`SELECT preocupacion AS k, COUNT(*)::int AS n FROM respuestas GROUP BY 1`),
-      q(`SELECT id, creado, edad, transporte, dias_carne, reciclaje, preocupacion, comentario
-         FROM respuestas ORDER BY id DESC LIMIT 8`)
-    ]);
-    const mapa = (r) => Object.fromEntries(r.rows.map((x) => [x.k, x.n]));
+    const { rows } = await pool.query('SELECT id, codigo_finca, comunidad, creado, actualizado, datos FROM entrevistas ORDER BY creado');
     res.json({
-      total: total.rows[0].n,
-      preocupacionMedia: total.rows[0].preocupacion,
-      carneMedia: total.rows[0].carne,
-      porDia: porDia.rows,
-      edad: mapa(edad),
-      transporte: mapa(transporte),
-      diasCarne: mapa(carne),
-      reciclaje: mapa(reciclaje),
-      preocupacion: mapa(preocupacion),
-      ultimos: ultimos.rows,
-      opciones: OPCIONES,
-      sheetLink: SHEET_LINK
+      parametros: { norma_uth: ind.NORMA_UTH, sbu: ind.SBU, umbral_reposicion: ind.UMBRAL_REPOSICION, umbral_sobrevivencia: ind.UMBRAL_SOBREVIVENCIA },
+      sheetLink: SHEET_LINK,
+      fincas: rows.map((f) => ({
+        id: f.id, codigo: f.codigo_finca, comunidad: f.comunidad, creado: f.creado,
+        fecha: f.datos.fecha || null, ind: ind.calcular(f.datos)
+      }))
     });
   } catch (err) {
     console.error(err);
@@ -158,19 +129,19 @@ app.get('/api/resumen', autenticar, async (_req, res) => {
   }
 });
 
-// Descarga completa en CSV
+// Descarga completa en CSV (una fila por finca)
 app.get('/api/export.csv', autenticar, async (_req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM respuestas ORDER BY id');
-    const cols = ['id', 'creado', 'edad', 'transporte', 'dias_carne', 'reciclaje', 'preocupacion', 'comentario'];
+    const { rows } = await pool.query('SELECT * FROM entrevistas ORDER BY id');
+    const planos = rows.map(aplanar);
+    const cols = planos.length ? Object.keys(planos[0]) : Object.keys(aplanar({ id: '', codigo_finca: '', creado: new Date(), actualizado: new Date(), datos: {} }));
     const esc = (v) => {
-      if (v === null || v === undefined) return '';
-      const s = v instanceof Date ? v.toISOString() : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      const s = v === null || v === undefined ? '' : String(v);
+      return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
+    const csv = [cols.join(','), ...planos.map((p) => cols.map((c) => esc(p[c])).join(','))].join('\n');
     res.set('Content-Type', 'text/csv; charset=utf-8');
-    res.set('Content-Disposition', 'attachment; filename="respuestas.csv"');
+    res.set('Content-Disposition', 'attachment; filename="entrevistas.csv"');
     res.send('﻿' + csv);
   } catch (err) {
     console.error(err);
@@ -178,13 +149,11 @@ app.get('/api/export.csv', autenticar, async (_req, res) => {
   }
 });
 
-app.get('/dashboard', autenticar, (_req, res) =>
-  res.sendFile(path.join(__dirname, 'views', 'dashboard.html'))
-);
+app.get('/dashboard', autenticar, (_req, res) => res.sendFile(path.join(__dirname, 'views', 'dashboard.html')));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
 initDb()
-  .then(() => app.listen(PORT, () => console.log(`Encuesta en puerto ${PORT}`)))
+  .then(() => app.listen(PORT, () => console.log(`Entrevista en puerto ${PORT}`)))
   .catch((err) => {
     console.error('No se pudo iniciar la base de datos:', err);
     process.exit(1);
