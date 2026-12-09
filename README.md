@@ -2,7 +2,7 @@
 
 Entrevista semiestructurada a familias productoras según el enfoque sistémico de Apollin y Eberhart (1999), con bloques social, agrícola, tecnológico, ecológico y cultural. Cada entrevista se guarda en **PostgreSQL** (tabla `entrevistas`, datos en JSONB), se copia a **Google Sheets** (pestaña `Entrevistas`) y alimenta un **dashboard** con los indicadores de la matriz (UTH, VAN, ingreso por UTH frente al umbral de reposición, etc.).
 
-El esquema de preguntas está en `public/schema.js` y el cálculo de indicadores en `lib/indicadores.js`. Variables opcionales: `NORMA_UTH` (300 jornadas), `SBU` (482 USD), `UMBRAL_REPOSICION`, `UMBRAL_SOBREVIVENCIA`.
+El esquema de preguntas está en `public/schema.js` y el cálculo de indicadores en `lib/indicadores.js`. Variables opcionales: `SBU` (482 USD), `UMBRAL_REPOSICION`, `UMBRAL_SOBREVIVENCIA`, `DIAS_LABORABLES` (240), `JORNALES_UTH` (220) y `EDAD_ANCIANO` (65).
 
 ## Rutas
 

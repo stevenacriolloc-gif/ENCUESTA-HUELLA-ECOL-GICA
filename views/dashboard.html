@@ -109,7 +109,7 @@
   <section class="tile">
     <h3>Indicadores por finca</h3>
     <div class="tbox"><table>
-      <thead><tr><th>Finca</th><th>Comunidad</th><th>UTH</th><th>ha</th><th>VAN/ha</th><th>Ingreso/UTH</th><th>Autoconsumo</th><th>Fertilidad</th><th>Estado</th></tr></thead>
+      <thead><tr><th>Finca</th><th>Comunidad</th><th>UTH</th><th>ha</th><th>VAN/ha</th><th>Ingreso agrop./UTH</th><th>Ingreso total/UTH</th><th>Autoconsumo</th><th>Fertilidad</th><th>Estado</th></tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
   </section>
@@ -118,7 +118,7 @@
 
 <script>
   const NS = 'http://www.w3.org/2000/svg';
-  const VERDES = ['#e4e77a', '#c2c95a', '#f6f3dd', '#9aa33a'];
+  const VERDES = ['#e4e77a', '#c2c95a', '#f6f3dd', '#9aa33a', '#f2a65a'];
   const $ = (id) => document.getElementById(id);
   const el = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; };
   const clear = (s) => { while (s.firstChild) s.removeChild(s.firstChild); };
@@ -143,7 +143,7 @@
     const s = $(svgId); clear(s); const l = $(legId); l.innerHTML = '';
     etiquetas.forEach((e, k) => {
       const n = conteo[e] || 0, f = total ? n / total : 0;
-      dotRing(s, 90, 90, 80 - k * 17, f, VERDES[k], 2.8, 8);
+      dotRing(s, 90, 90, 80 - k * 14, f, VERDES[k], 2.6, 7.6);
       const d = document.createElement('div');
       d.innerHTML = `<i style="background:${VERDES[k]}"></i><span>${e}</span><b>${n}<em>${Math.round(f * 100)}%</em></b>`;
       l.appendChild(d);
@@ -206,13 +206,13 @@
 
   function tabla(fincas) {
     const tb = $('tb');
-    if (!fincas.length) { tb.innerHTML = '<tr><td colspan="9" class="empty">Aún no hay entrevistas.</td></tr>'; return; }
+    if (!fincas.length) { tb.innerHTML = '<tr><td colspan="10" class="empty">Aún no hay entrevistas.</td></tr>'; return; }
     const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     tb.innerHTML = [...fincas].reverse().map((f) => {
       const i = f.ind, est = i.estado_reproduccion;
       return `<tr><td>${esc(f.codigo)}</td><td>${esc(f.comunidad) || '–'}</td><td>${fmt(i.uth, 2)}</td><td>${fmt(i.superficie_ha, 2)}</td>
-        <td>${fmt(i.van_por_ha)}</td><td>${fmt(i.ingreso_por_uth)}</td><td>${i.autoconsumo_pct === null ? '–' : fmt(i.autoconsumo_pct) + '%'}</td>
-        <td>${esc(i.fertilidad_tipo)}</td><td>${est ? `<span class="tag ${est === 'Sobre reposición' ? 'ok' : 'no'}">${est}</span>` : '–'}</td></tr>`;
+        <td>${fmt(i.van_por_ha)}</td><td>${fmt(i.ingreso_por_uth)}</td><td>${fmt(i.ingreso_total_por_uth)}</td><td>${i.autoconsumo_pct === null ? '–' : fmt(i.autoconsumo_pct) + '%'}</td>
+        <td>${esc(i.fertilidad_tipo) || '–'}</td><td>${est ? `<span class="tag ${est === 'Sobre reposición' ? 'ok' : 'no'}">${est}</span>` : '–'}</td></tr>`;
     }).join('');
   }
 
@@ -254,8 +254,8 @@
 
       columnas(F, umbral);
       const cF = {}, cR = {};
-      F.forEach((f) => { cF[f.ind.fertilidad_tipo] = (cF[f.ind.fertilidad_tipo] || 0) + 1; if (f.ind.relevo) cR[f.ind.relevo] = (cR[f.ind.relevo] || 0) + 1; });
-      rings('rF', 'lF', ['Orgánico', 'Mixto', 'Químico', 'Sin reposición'], cF, F.length);
+      F.forEach((f) => { if (f.ind.fertilidad_tipo) cF[f.ind.fertilidad_tipo] = (cF[f.ind.fertilidad_tipo] || 0) + 1; if (f.ind.relevo) cR[f.ind.relevo] = (cR[f.ind.relevo] || 0) + 1; });
+      rings('rF', 'lF', ['Descanso largo', 'Transferencia animal', 'Rotación pastos-cultivos', 'Aportes químicos', 'Compost o agroforestal'], cF, Object.values(cF).reduce((a, b) => a + b, 0));
       rings('rR', 'lR', ['Sí', 'No', 'No sabe'], cR, Object.values(cR).reduce((a, b) => a + b, 0));
       linea(F);
       tabla(F);

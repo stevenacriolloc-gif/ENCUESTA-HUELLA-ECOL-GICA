@@ -43,6 +43,8 @@ function aplanar(fila) {
       o.latitud = v?.lat ?? ''; o.longitud = v?.lon ?? ''; o.altitud = v?.alt ?? '';
     } else if (c.t === 'group') {
       for (const s of c.f) o[`${c.k}_${s.k}`] = v?.[s.k] ?? '';
+    } else if (c.t === 'matrix') {
+      for (const r of c.rows) for (const col of c.cols) o[`${c.k}_${r.k}_${col.k}`] = v?.[r.k]?.[col.k] ?? '';
     } else if (c.t === 'repeat') {
       o[`${c.k}_n`] = Array.isArray(v) ? v.length : 0;
       o[c.k] = Array.isArray(v) && v.length ? JSON.stringify(v) : '';
@@ -53,7 +55,10 @@ function aplanar(fila) {
     }
   }
   const i = ind.calcular(d);
-  for (const [k, v] of Object.entries(i)) o[`ind_${k}`] = v ?? '';
+  for (const [k, v] of Object.entries(i)) {
+    if (v && typeof v === 'object') for (const [k2, v2] of Object.entries(v)) o[`ind_${k}_${k2}`] = v2 ?? '';
+    else o[`ind_${k}`] = v ?? '';
+  }
   return o;
 }
 
@@ -117,7 +122,7 @@ app.get('/api/resumen', autenticar, async (_req, res) => {
   try {
     const { rows } = await pool.query('SELECT id, codigo_finca, comunidad, creado, actualizado, datos FROM entrevistas ORDER BY creado');
     res.json({
-      parametros: { norma_uth: ind.NORMA_UTH, sbu: ind.SBU, umbral_reposicion: ind.UMBRAL_REPOSICION, umbral_sobrevivencia: ind.UMBRAL_SOBREVIVENCIA },
+      parametros: { dias_laborables: ind.DIAS_LABORABLES, jornales_uth: ind.JORNALES_UTH, sbu: ind.SBU, umbral_reposicion: ind.UMBRAL_REPOSICION, umbral_sobrevivencia: ind.UMBRAL_SOBREVIVENCIA },
       sheetLink: SHEET_LINK,
       fincas: rows.map((f) => ({
         id: f.id, codigo: f.codigo_finca, comunidad: f.comunidad, creado: f.creado,

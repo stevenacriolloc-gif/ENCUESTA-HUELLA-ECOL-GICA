@@ -128,6 +128,15 @@
         };
         return h('div', {}, fila, btn);
       }
+      case 'matrix': {
+        if (!obj[def.k] || typeof obj[def.k] !== 'object') obj[def.k] = {};
+        const m = obj[def.k];
+        const cab = h('div', { class: 'mtx-row mtx-head' }, h('span', {}, ''), def.cols.map((c) => h('span', {}, `${c.l} (${c.u})`)));
+        return h('div', { class: 'mtx' }, cab, def.rows.map((r) => {
+          if (!m[r.k] || typeof m[r.k] !== 'object') m[r.k] = {};
+          return h('div', { class: 'mtx-row' }, h('span', { class: 'mtx-l' }, r.l), def.cols.map((c) => inputSimple(m[r.k], c.k, { t: 'num' })));
+        }));
+      }
       case 'repeat': return repetir(obj, def);
       default: return inputSimple(obj, def.k, def);
     }
