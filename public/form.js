@@ -310,7 +310,7 @@
   function inicio() {
     paso = -1;
     const total = E.GRUPOS.reduce((s, g) => s + (g.once || []).length + (g.rep ? g.rep.q.filter((q) => !/\.0$/.test(q.c) || q.c === 'A6.0').length : 0), 0);
-    cabecera('Cuestionario a familias productoras de San Joaquín', 'Universidad de Cuenca · Sistemas de producción y huella ecológica');
+    $('head').innerHTML = '';
     $('dotsWrap').classList.add('off');
     progreso(0);
     $('card').classList.add('bare');
