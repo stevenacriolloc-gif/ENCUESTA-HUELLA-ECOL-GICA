@@ -267,7 +267,7 @@
       }
       cont.append(h('details', { class: 'fila', open: abiertas.has(clave) },
         h('summary', { onclick: (ev) => { if (ev.currentTarget.parentNode.open) abiertas.delete(clave); else abiertas.add(clave); } },
-          h('span', { class: 'fn' }, `${i + 1}.`), h('span', { class: 'ft' }, tituloFila(g, i)), quitar),
+          h('span', { class: 'fn' }, `${i + 1}`), h('span', { class: 'ft' }, tituloFila(g, i).replace(/^\d+\.\s*/, '')), quitar),
         h('div', { class: 'fila-cuerpo' }, listaPreguntas(fila, g.rep.q, redibujar))));
     });
     if (libre && (!g.rep.max || lista.length < g.rep.max)) {
@@ -353,7 +353,7 @@
     $('body').innerHTML = '';
     $('body').append(cont);
 
-    $('nav').style.display = 'flex';
+    $('nav').style.display = '';
     const fin = g.c === 'I' && sinConsentimiento();
     $('next').textContent = fin ? 'Terminar' : paso === lista.length - 1 ? 'Guardar entrevista' : 'Siguiente';
     $('next').disabled = false;
