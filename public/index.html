@@ -50,14 +50,14 @@
   .qhead { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: baseline; }
   .qhead .code { color: var(--ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
   .qtext { font-size: 16px; font-weight: 550; line-height: 1.45; }
-  .q > :not(.qhead) { margin-left: 56px; }
-  @media (max-width: 480px) { .q > :not(.qhead) { margin-left: 0; } .qhead { grid-template-columns: 40px 1fr; } }
+  .q > :not(.qhead) { margin-left: 56px; width: calc(100% - 56px); }
+  @media (max-width: 560px) { .q > :not(.qhead) { margin-left: 0; width: 100%; } .qhead { grid-template-columns: 40px 1fr; } }
   .nota { font-size: 13px; color: var(--ink-3); margin-top: -4px; }
   .sublabel { font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
   .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .parts.three { grid-template-columns: 1fr 1fr 1fr; }
   .parts.stack { grid-template-columns: 1fr; }
-  @media (max-width: 480px) { .parts, .parts.three { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .parts, .parts.three { grid-template-columns: 1fr; } }
   .stack { display: grid; gap: 10px; }
   .btn.small { height: 40px; font-size: 14px; }
   .aviso { font-size: 14px; color: var(--amber); text-align: center; padding: 16px 0; }
