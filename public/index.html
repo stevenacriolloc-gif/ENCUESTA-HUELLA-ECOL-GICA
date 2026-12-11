@@ -111,22 +111,23 @@
 
   /* Inicio */
   header:empty { display: none; }
-  .inicio { display: grid; justify-items: center; gap: 26px; padding: 40px 0 10px; }
-  .enlace { appearance: none; border: 0; background: none; color: var(--green); font: 600 14px inherit; font-family: inherit; cursor: pointer; padding: 8px 12px; border-radius: 10px; transition: background .35s var(--spring); }
-  .enlace:hover { background: rgba(255, 255, 255, 0.08); }
-  .inicio .meta { margin: 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .inicio { display: grid; justify-items: center; gap: 0; padding: 56px 0 10px; }
+  .inicio .circulos { display: flex; justify-content: center; gap: min(64px, 10vw); }
+  .inicio .meta { margin: 64px 0 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }
   .breathe {
-    position: relative; width: 168px; height: 168px; border-radius: 50%; cursor: pointer;
+    position: relative; width: min(150px, 38vw); aspect-ratio: 1; border-radius: 50%; cursor: pointer; padding: 0 12px;
     appearance: none; border: 1px solid rgba(228,231,122,.7); background: rgba(228,231,122,.16); color: var(--ink);
-    font: 650 20px/1 inherit; font-family: inherit; letter-spacing: .02em;
+    font: 650 17px/1.25 inherit; font-family: inherit; letter-spacing: .02em;
     animation: respirar 4.2s ease-in-out infinite; transition: background .4s var(--spring);
   }
   .breathe:hover { background: rgba(228,231,122,.24); }
   .breathe:active { animation-play-state: paused; transform: scale(.95); }
   .breathe::before, .breathe::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(228,231,122,.55); animation: halo 4.2s ease-out infinite; pointer-events: none; }
   .breathe::after { animation-delay: 2.1s; }
-  @keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
-  @keyframes halo { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.55); opacity: 0; } }
+  .breathe.desfase, .breathe.desfase::before { animation-delay: 1.05s; }
+  .breathe.desfase::after { animation-delay: 3.15s; }
+  @keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes halo { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.32); opacity: 0; } }
 
   .done { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 28px 0 8px; }
   .done h2 { margin: 0; font-size: 21px; font-weight: 650; }

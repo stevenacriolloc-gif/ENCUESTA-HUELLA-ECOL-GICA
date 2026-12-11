@@ -63,6 +63,9 @@ body {
 .select option { color: #2c2f10; }
 .input:focus, .area:focus, .select:focus { border-color: rgba(228, 231, 122, 0.7); background: rgba(255, 255, 255, 0.1); }
 .input::placeholder, .area::placeholder { color: var(--ink-3); }
+input[type=date].input, input[type=time].input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; line-height: 44px; }
+.input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.input::-webkit-datetime-edit { padding: 0; }
 .unit { position: relative; }
 .unit .input { padding-right: 76px; }
 .unit span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--ink-3); pointer-events: none; }

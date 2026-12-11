@@ -329,10 +329,10 @@
       direccion = 1; render();
     };
     $('body').innerHTML = '';
-    const rev = h('button', { class: 'enlace', type: 'button' }, 'Modo revisor');
+    const rev = h('button', { class: 'breathe desfase', type: 'button' }, 'Modo revisor');
     rev.onclick = entrarRevisor;
-    $('body').append(h('div', { class: 'inicio' }, btn,
-      h('p', { class: 'meta' }, `${total} preguntas · ${E.MODULOS.length} módulos · unos 90 minutos`), rev));
+    $('body').append(h('div', { class: 'inicio' }, h('div', { class: 'circulos' }, btn, rev),
+      h('p', { class: 'meta' }, `${total} preguntas · ${E.MODULOS.length} módulos · unos 90 minutos`)));
     $('draft').innerHTML = '';
     if (habiaBorrador) $('draft').append(h('div', { class: 'draft' }, `Hay un borrador de la finca ${datos.I1}. `,
       h('button', { type: 'button', onclick: nueva }, 'Empezar de cero')));
