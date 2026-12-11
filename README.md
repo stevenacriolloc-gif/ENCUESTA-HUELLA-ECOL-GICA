@@ -1,14 +1,20 @@
-# Entrevista · Sistemas de producción (huella ecológica)
+# Encuesta · Sistemas de producción de San Joaquín (cuestionario v4)
 
-Entrevista semiestructurada a familias productoras según el enfoque sistémico de Apollin y Eberhart (1999), con bloques social, agrícola, tecnológico, ecológico y cultural. Cada entrevista se guarda en **PostgreSQL** (tabla `entrevistas`, datos en JSONB), se copia a **Google Sheets** (pestaña `Entrevistas`) y alimenta un **dashboard** con los indicadores de la matriz (UTH, VAN, ingreso por UTH frente al umbral de reposición, etc.).
+Cuestionario estructurado a familias productoras de San Joaquín según el enfoque sistémico de Apollin y Eberhart (1999): 220 preguntas en 47 grupos y seis módulos (I identificación, S social, A agrícola, T tecnológico, E ecológico, C cultural), con los mismos códigos, categorías y saltos del documento `Cuestionario_San_Joaquin_v4.tex`. Cada entrevista se guarda en **PostgreSQL** (tabla `entrevistas_v4`, datos en JSONB con las claves de los códigos, por ejemplo `I1` o `S1.3`), se copia a **Google Sheets** si está configurado y alimenta el **dashboard** de indicadores.
 
-El esquema de preguntas está en `public/schema.js` y el cálculo de indicadores en `lib/indicadores.js`. Variables opcionales: `SBU` (482 USD), `UMBRAL_REPOSICION`, `UMBRAL_SOBREVIVENCIA`, `DIAS_LABORABLES` (240), `JORNALES_UTH` (220) y `EDAD_ANCIANO` (65).
+- `public/schema.js` se genera con `python3 tools/gen_schema.py Cuestionario_San_Joaquin_v4.tex public/schema.js`; ahí están los saltos, las tablas que repiten filas y los filtros (T3 solo con riego; A7, A8, A9 y E10 solo con animales).
+- Se añadieron dos identificadores que el documento no numera: `A7.0` (especie) y `T6.0` (producto de T5), y al cierre `Q1` (calidad de la información) y `Q2` (justificación).
+- Los códigos 97, 98 y 99 se guardan en `<código>_esp`.
+- Una entrevista cuyo código de finca empieza por `PRUEBA` queda marcada como prueba y no entra en el dashboard.
+- La tabla `entrevistas` de la guía anterior se conserva sin cambios.
+
+El cálculo de indicadores está en `lib/indicadores.js`. Variables opcionales: `SBU` (482 USD), `UMBRAL_REPOSICION`, `UMBRAL_SOBREVIVENCIA`, `DIAS_LABORABLES` (240), `JORNALES_UTH` (220) y `EDAD_ANCIANO` (65).
 
 ## Rutas
 
 | Ruta | Contenido |
 |---|---|
-| `/` | Entrevista (bloques 0 a 5); guarda borrador en el equipo |
+| `/` | Cuestionario (una pantalla por grupo); guarda borrador en el equipo |
 | `/dashboard` | Dashboard en vivo (protegido con contraseña) |
 | `/api/export.csv` | Descarga de todas las respuestas (protegido) |
 | `/health` | Estado del servicio |

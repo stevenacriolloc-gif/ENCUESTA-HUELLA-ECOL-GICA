@@ -1,303 +1,5363 @@
-// Esquema de la entrevista semiestructurada (Apollin y Eberhart, 1999).
-// Cada campo lleva el código de la guía (I, S, A, T, E, C) para cruzarlo con la matriz.
+// Generado desde Cuestionario_San_Joaquin_v4.tex con tools/gen_schema.py. No editar a mano.
 (function (root) {
-  const SINO = ['Sí', 'No'];
-  const QUIEN = ['Hombre', 'Mujer', 'Ambos'];
-  const DESTINO_RESIDUO = ['Quema', 'Entierra', 'Bota', 'Recicla o devuelve'];
-  const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-  const MODOS_FERTILIDAD = ['Descanso largo', 'Transferencia animal', 'Rotación pastos-cultivos', 'Aportes químicos', 'Compost o agroforestal'];
-
-  const BLOQUES = [
+  const ENCUESTA = {
+ "VERSION": "v4",
+ "TITULO": "Cuestionario estructurado a familias productoras de San Joaquín",
+ "CONSENTIMIENTO": [
+  "Este cuestionario forma parte del proyecto de investigación «Evaluación de la huella ecológica de los sistemas agrarios y su relación con los diferentes modos de producción en la parroquia San Joaquín, cantón Cuenca», de la Universidad de Cuenca. Su objetivo es calcular la superficie ecológicamente productiva que necesitan los sistemas agrarios de la parroquia, considerando el uso de suelo, agua, energía e insumos.",
+  "La información se usará solo con fines académicos y científicos. Se tratará de forma confidencial y anónima, y en ningún caso se usará con fines tributarios, regulatorios o de control. Su participación es voluntaria: puede no responder cualquier pregunta que no quiera contestar.",
+  "¿Acepta participar en el estudio y que sus respuestas se usen en las condiciones descritas?"
+ ],
+ "MODULOS": [
+  {
+   "c": "I",
+   "t": "Control de la boleta",
+   "intro": "Identifica la boleta, ubica la finca y registra el consentimiento. Ninguna de estas respuestas entra en un cálculo; sirven para unir las tablas de la base de datos, estratificar la muestra y cumplir el requisito legal de consentimiento."
+  },
+  {
+   "c": "S",
+   "t": "Social",
+   "intro": "Mide la fuerza de trabajo de la familia, el trabajo pagado y no pagado, los ingresos que llegan de fuera de la finca, las carencias de la vivienda y quién toma las decisiones. Alimenta las UTH, el ingreso total y los indicadores de trabajo de la ESPAC."
+  },
+  {
+   "c": "A",
+   "t": "Agrícola",
+   "intro": "Reconstruye el sistema de producción en sus dos niveles: el sistema de cultivo de cada parcela y el sistema de crianza de cada rebaño. Con estas respuestas se calculan el Producto Bruto, el Consumo Intermedio, el Valor Agregado, el Ingreso Agropecuario y los indicadores de uso del suelo, carga animal y precios comparables con el estudio nacional."
+  },
+  {
+   "c": "T",
+   "t": "Tecnológico",
+   "intro": "Mide el capital y las técnicas de la finca. El valor y la vida útil de los equipos dan la depreciación. Los agroquímicos se registran en tres pasos (qué producto es, cómo se dosifica y cuánto se compró) para convertir las medidas locales en litros, kilos e ingrediente activo por hectárea."
+  },
+  {
+   "c": "E",
+   "t": "Ecológico",
+   "intro": "Mide cómo la finca mantiene o desgasta sus recursos y cuánto consume el hogar. E1 a E3 siguen el análisis de la fertilidad del método; E4 a E10 miden en unidades físicas los componentes de la huella ecológica (alimentos, energía, tierra construida, residuos) y la huella hídrica."
+  },
+  {
+   "c": "C",
+   "t": "Cultural",
+   "intro": "Recoge la identidad, los saberes, la organización y las aspiraciones de la familia. Para el método, las decisiones del productor responden a una racionalidad propia, y las propuestas deben construirse y debatirse con los productores."
+  }
+ ],
+ "GRUPOS": [
+  {
+   "c": "I",
+   "m": "I",
+   "t": "Identificación y consentimiento",
+   "u": "Una vez por finca, antes de empezar.",
+   "once": [
     {
-      id: 'b0', n: 'Bloque 0', titulo: 'Identificación',
-      intro: 'Ubica la finca y registra el consentimiento.',
-      campos: [
-        { c: 'I1', k: 'codigo_finca', l: 'Código de la finca', t: 'text', req: true, ph: 'Ej.: PEN-001' },
-        { c: 'I1', k: 'fecha', l: 'Fecha', t: 'date' },
-        { c: 'I1', k: 'entrevistador', l: 'Entrevistador/a', t: 'text' },
-        { c: 'I2', k: 'provincia', l: 'Provincia', t: 'text', half: true },
-        { c: 'I2', k: 'canton', l: 'Cantón', t: 'text', half: true },
-        { c: 'I2', k: 'parroquia', l: 'Parroquia', t: 'text', half: true },
-        { c: 'I2', k: 'comunidad', l: 'Comunidad', t: 'text', half: true },
-        { c: 'I3', k: 'ubicacion', l: 'Coordenadas y altitud', t: 'geo' },
-        { c: 'I4', k: 'zona', l: 'Zona agroecológica (zonificación previa)', t: 'text' },
-        { c: 'I5', k: 'entrevistado_nombre', l: 'Persona entrevistada', t: 'text' },
-        { c: 'I5', k: 'entrevistado_sexo', l: 'Sexo', t: 'seg', o: ['Hombre', 'Mujer'], half: true },
-        { c: 'I5', k: 'entrevistado_edad', l: 'Edad', t: 'num', u: 'años', half: true },
-        { c: 'I5', k: 'entrevistado_rol', l: 'Rol en el hogar', t: 'seg', o: ['Jefe/a', 'Cónyuge', 'Hijo/a', 'Otro'] },
-        { c: 'I6', k: 'consentimiento', l: 'Consentimiento informado', t: 'seg', o: SINO, req: true }
-      ]
+     "c": "I1",
+     "p": "Código de la finca.",
+     "partes": [
+      {
+       "k": "I1",
+       "t": "text",
+       "ph": "SJ-2-014"
+      }
+     ]
     },
     {
-      id: 'b1', n: 'Bloque 1', titulo: 'Social',
-      intro: 'Fuerza de trabajo de la familia, ingresos de fuera y quién decide.',
-      campos: [
-        { c: 'S1–S3', k: 'miembros', l: 'Miembros del hogar', t: 'repeat', add: 'Agregar miembro', f: [
-          { k: 'parentesco', l: 'Parentesco', t: 'sel', o: ['Jefe/a', 'Cónyuge', 'Hijo/a', 'Padre/Madre', 'Otro'] },
-          { k: 'sexo', l: 'Sexo', t: 'sel', o: ['Hombre', 'Mujer'] },
-          { k: 'edad', l: 'Edad', t: 'num', u: 'años' },
-          { k: 'estudia', l: '¿Estudia actualmente?', t: 'sel', o: ['Sí', 'No'] },
-          { k: 'educacion', l: 'Nivel educativo', t: 'sel', o: ['Ninguna', 'Primaria', 'Secundaria', 'Superior'] },
-          { k: 'dias_fuera', l: 'Días al año fuera del hogar', t: 'num', u: 'días' },
-          { k: 'tareas', l: 'Tareas en que participa', t: 'multi', o: ['Cultivos', 'Animales', 'Riego', 'Venta', 'Trabajo doméstico'] }
-        ] },
-        { c: 'S4', k: 'externos', l: 'Trabajo fuera de la finca o migración (último año)', t: 'repeat', add: 'Agregar persona', f: [
-          { k: 'persona', l: 'Persona', t: 'text' },
-          { k: 'lugar', l: 'Lugar', t: 'text' },
-          { k: 'actividad', l: 'Actividad', t: 'text' },
-          { k: 'meses_cuales', l: '¿En qué meses?', t: 'text', ph: 'Ej.: mayo a agosto' },
-          { k: 'meses', l: 'Número de meses', t: 'num' },
-          { k: 'ingreso_mensual', l: 'Ingreso mensual', t: 'num', u: 'USD' },
-          { k: 'gasto_mensual', l: 'Gasto en transporte y estadía', t: 'num', u: 'USD/mes' },
-          { k: 'aporte_mensual', l: 'Aporte neto al hogar', t: 'num', u: 'USD/mes' }
-        ] },
-        { c: 'S5', k: 'jornal_dias', l: 'Jornales contratados', t: 'num', u: 'días/año', half: true },
-        { c: 'S5', k: 'jornal_precio', l: 'Precio del jornal', t: 'num', u: 'USD/día', half: true },
-        { c: 'S5', k: 'jornal_labores', l: 'Labores para las que contrata', t: 'text' },
-        { c: 'S6', k: 'transferencias', l: 'Bonos, pensiones o remesas', t: 'repeat', add: 'Agregar ingreso', f: [
-          { k: 'tipo', l: 'Tipo', t: 'sel', o: ['Bono', 'Pensión', 'Remesa', 'Otro'] },
-          { k: 'monto_mensual', l: 'Monto mensual', t: 'num', u: 'USD' }
-        ] },
-        { c: 'S7', k: 'servicios', l: 'Servicios con los que cuenta', t: 'multi', o: ['Agua de consumo', 'Luz eléctrica', 'Acceso a salud', 'Internet'] },
-        { c: 'S8', k: 'decide_siembra', l: '¿Quién decide qué sembrar?', t: 'seg', o: QUIEN },
-        { c: 'S8', k: 'decide_venta', l: '¿Quién decide qué vender?', t: 'seg', o: QUIEN },
-        { c: 'S8', k: 'decide_dinero', l: '¿Quién decide cómo usar el dinero?', t: 'seg', o: QUIEN }
-      ]
+     "c": "I2",
+     "p": "Fecha de la entrevista y código del encuestador.",
+     "partes": [
+      {
+       "k": "I2_fecha",
+       "t": "date",
+       "l": "Fecha"
+      },
+      {
+       "k": "I2_enc",
+       "t": "text",
+       "l": "Código del encuestador",
+       "ph": "2 dígitos"
+      }
+     ]
     },
     {
-      id: 'b2', n: 'Bloque 2', titulo: 'Agrícola',
-      intro: 'Tierra, cultivos, crianzas, gastos, trayectoria y flujo de caja.',
-      campos: [
-        { c: 'A1–A3', k: 'parcelas', l: 'Parcelas', t: 'repeat', add: 'Agregar parcela', f: [
-          { k: 'nombre', l: 'Nombre o referencia', t: 'text' },
-          { k: 'superficie_ha', l: 'Superficie', t: 'num', u: 'ha' },
-          { k: 'tenencia', l: 'Tenencia', t: 'sel', o: ['Propia', 'Arrendada', 'Al partir', 'Comunal'] },
-          { k: 'riego', l: 'Riego', t: 'sel', o: ['Riego', 'Secano'] },
-          { k: 'pendiente', l: 'Pendiente', t: 'sel', o: ['Plana', 'Media', 'Fuerte'] },
-          { k: 'distancia_min', l: 'Distancia a la casa', t: 'num', u: 'min' },
-          { k: 'cultivos', l: 'Cultivos del último año', t: 'text' },
-          { k: 'ciclos', l: 'Ciclos en el año', t: 'num' },
-          { k: 'secuencia', l: 'Secuencia de los últimos 3 a 5 años', t: 'text', ph: 'Ej.: papa, haba, cebada, pasto, pasto' },
-          { k: 'manejo', l: 'Manejo', t: 'sel', o: ['Monocultivo', 'Asociado', 'Rotación', 'Asociado y rotación'] },
-          { k: 'fertilidad_modo', l: 'Modo de fertilidad (E1)', t: 'sel', o: MODOS_FERTILIDAD },
-          { k: 'conservacion', l: 'Obras de conservación (E2)', t: 'sel', o: SINO }
-        ] },
-        { c: 'A1', k: 'arriendo_usd', l: 'Arriendo de tierras', t: 'num', u: 'USD/año', half: true },
-        { c: 'A1', k: 'arriendo_pastos_usd', l: 'Arriendo de pastos', t: 'num', u: 'USD/año', half: true },
-        { c: 'A1', k: 'al_partir_pct', l: 'Parte de la cosecha al dueño (al partir)', t: 'num', u: '%', half: true },
-        { c: 'A1', k: 'impuesto_predial_usd', l: 'Impuesto predial', t: 'num', u: 'USD/año', half: true },
-        { c: 'A4', k: 'labores', l: 'Labores de cada cultivo', t: 'repeat', add: 'Agregar labor', f: [
-          { k: 'cultivo', l: 'Cultivo', t: 'text' },
-          { k: 'labor', l: 'Labor', t: 'text', ph: 'arado, siembra, deshierba, cosecha' },
-          { k: 'meses', l: 'Meses', t: 'text' },
-          { k: 'quien', l: '¿Quién la hace?', t: 'sel', o: ['Hombres', 'Mujeres', 'Hombres y mujeres', 'Niños', 'Peones'] },
-          { k: 'herramienta', l: 'Herramienta', t: 'text' },
-          { k: 'jornales', l: 'Jornales', t: 'num', u: 'días' }
-        ] },
-        { c: 'A5, A7', k: 'produccion', l: 'Producción del último año (cultivos y productos animales)', t: 'repeat', add: 'Agregar producto', f: [
-          { k: 'producto', l: 'Producto', t: 'text' },
-          { k: 'tipo', l: 'Tipo', t: 'sel', o: ['Agrícola', 'Pecuario'] },
-          { k: 'unidad', l: 'Unidad', t: 'text', ph: 'kg, qq, litros' },
-          { k: 'cantidad', l: 'Cantidad total', t: 'num' },
-          { k: 'vendida', l: 'Vendida', t: 'num' },
-          { k: 'consumida', l: 'Consumida por la familia', t: 'num' },
-          { k: 'semilla', l: 'Guardada como semilla', t: 'num' },
-          { k: 'animales', l: 'Dada a sus animales', t: 'num' },
-          { k: 'al_partir', l: 'Entregada al dueño de la tierra', t: 'num' },
-          { k: 'precio', l: 'Precio por unidad', t: 'num', u: 'USD' }
-        ] },
-        { c: 'A6', k: 'hato', l: 'Animales hoy y hace un año (valor a precios de hoy)', t: 'repeat', add: 'Agregar categoría', f: [
-          { k: 'especie', l: 'Especie', t: 'text' },
-          { k: 'categoria', l: 'Edad y sexo', t: 'text', ph: 'Ej.: vaca, torete 18 meses' },
-          { k: 'edad_bovino', l: 'Si es bovino, edad', t: 'sel', o: ['Menos de 1 año', '1 a 2 años', 'Más de 2 años'] },
-          { k: 'numero_hoy', l: 'Número hoy', t: 'num' },
-          { k: 'valor_hoy', l: 'Valor hoy c/u', t: 'num', u: 'USD' },
-          { k: 'numero_antes', l: 'Número hace un año', t: 'num' },
-          { k: 'valor_antes', l: 'Valor que tenían c/u', t: 'num', u: 'USD' }
-        ] },
-        { c: 'A6', k: 'movimientos', l: 'Animales vendidos, consumidos, comprados o muertos en el año', t: 'repeat', add: 'Agregar movimiento', f: [
-          { k: 'especie', l: 'Especie y categoría', t: 'text' },
-          { k: 'tipo', l: 'Movimiento', t: 'sel', o: ['Venta', 'Consumo', 'Compra', 'Muerte'] },
-          { k: 'numero', l: 'Número', t: 'num' },
-          { k: 'valor_total', l: 'Valor total', t: 'num', u: 'USD' }
-        ] },
-        { c: 'A6.1', k: 'zootecnia', l: 'Parámetros de las hembras reproductoras', t: 'repeat', add: 'Agregar especie', f: [
-          { k: 'especie', l: 'Especie', t: 'text' },
-          { k: 'edad_primer_parto', l: 'Edad al primer parto o postura', t: 'num', u: 'meses' },
-          { k: 'intervalo_partos', l: 'Intervalo entre partos', t: 'num', u: 'meses' },
-          { k: 'partos_vida', l: 'Partos antes del descarte', t: 'num' },
-          { k: 'crias_vivas', l: 'Crías nacidas vivas por parto', t: 'num' },
-          { k: 'mortalidad_pct', l: 'Mortalidad de crías', t: 'num', u: '%' },
-          { k: 'meses_ordeno', l: 'Meses de ordeño', t: 'num' },
-          { k: 'litros_dia', l: 'Litros por día', t: 'num' }
-        ] },
-        { c: 'A6.2', k: 'meses_sin_forraje', l: 'Meses en que falta pasto o forraje', t: 'multi', o: MESES },
-        { c: 'A6.2', k: 'compensacion_forraje', l: '¿Cómo lo compensa?', t: 'multi', o: ['Compra de forraje', 'Rastrojos', 'Arriendo de pastos', 'Venta de animales', 'Otra'] },
-        { c: 'A6.2', k: 'pastos_ha', l: 'Superficie total de pastos', t: 'num', u: 'ha' },
-        { c: 'A6.2', k: 'potrero', l: 'Potrero de referencia', t: 'group', f: [
-          { k: 'ha', l: 'Superficie', u: 'ha' }, { k: 'cortes', l: 'Cortes o pastoreos', u: 'al año' },
-          { k: 'dias', l: 'Días para acabar el pasto', u: 'días' }, { k: 'animales', l: 'Animales adultos que pastan', u: 'UBA' }
-        ] },
-        { c: 'A8', k: 'gastos', l: 'Insumos comprados en el año (las compras de animales van en A6)', t: 'group', u: 'USD/año', f: [
-          { k: 'semillas', l: 'Semillas' }, { k: 'abonos', l: 'Abonos' },
-          { k: 'fertilizantes', l: 'Fertilizantes' }, { k: 'plaguicidas', l: 'Plaguicidas' },
-          { k: 'balanceado', l: 'Balanceado' }, { k: 'sal_minerales', l: 'Sal y minerales' },
-          { k: 'veterinario', l: 'Vacunas y veterinario' }, { k: 'otros', l: 'Otros' }
-        ] },
-        { c: 'A8', k: 'servicios_terceros', l: 'Servicios pagados a terceros', t: 'group', u: 'USD/año', f: [
-          { k: 'maquinaria', l: 'Alquiler de tractor o yunta' }, { k: 'transporte', l: 'Transporte de la cosecha' },
-          { k: 'tarifa_riego', l: 'Tarifa de riego' }, { k: 'otros', l: 'Otros servicios' }
-        ] },
-        { c: 'A9', k: 'mercado', l: '¿Dónde y a quién vende? ¿Por qué ahí?', t: 'area' },
-        { c: 'A10', k: 'anio_formacion', l: 'Año en que se formó el hogar', t: 'num', half: true },
-        { c: 'A10', k: 'trayectoria', l: 'Trayectoria (criterio del entrevistador)', t: 'sel', o: ['Capitalización', 'Estancamiento', 'Descapitalización'], half: true },
-        { c: 'A10', k: 'dotacion_inicial', l: 'Tierra, animales y herramientas con que empezó', t: 'area' },
-        { c: 'A10', k: 'acumulacion', l: 'Compras, herencias y ventas de bienes', t: 'repeat', add: 'Agregar evento', f: [
-          { k: 'anio', l: 'Año', t: 'num' },
-          { k: 'evento', l: 'Evento', t: 'sel', o: ['Compra', 'Herencia', 'Venta', 'Pérdida'] },
-          { k: 'bien', l: 'Bien', t: 'sel', o: ['Tierra', 'Ganado', 'Equipo'] },
-          { k: 'detalle', l: 'Detalle', t: 'text' }
-        ] },
-        { c: 'A10', k: 'cambios', l: 'Cultivos o crianzas que dejó o empezó en 10 a 20 años, y por qué', t: 'area' },
-        { c: 'A11', k: 'meses_ingresos', l: 'Meses con más entradas de dinero', t: 'multi', o: MESES },
-        { c: 'A11', k: 'meses_gastos', l: 'Meses con más gastos', t: 'multi', o: MESES },
-        { c: 'A11', k: 'liquidez', l: 'Cuando falta dinero, lo resuelve con', t: 'multi', o: ['Venta de animales menores', 'Crédito formal', 'Chulco', 'Migración', 'Otra'] }
-      ]
+     "c": "I3",
+     "p": "Sector o comunidad de San Joaquín donde está la casa.",
+     "partes": [
+      {
+       "k": "I3",
+       "t": "text",
+       "ph": "Código del mapa parroquial"
+      }
+     ]
     },
     {
-      id: 'b3', n: 'Bloque 3', titulo: 'Tecnológico',
-      intro: 'Capital, riego, insumos, asistencia técnica y crédito.',
-      campos: [
-        { c: 'T1', k: 'equipos', l: 'Herramientas, equipos e instalaciones', t: 'repeat', add: 'Agregar equipo', f: [
-          { k: 'nombre', l: 'Equipo', t: 'text' },
-          { k: 'cantidad', l: 'Cantidad', t: 'num' },
-          { k: 'valor_unitario', l: 'Valor actual c/u', t: 'num', u: 'USD' },
-          { k: 'vida_util', l: 'Años que durará', t: 'num', u: 'años' }
-        ] },
-        { c: 'T2', k: 'traccion', l: 'Preparación del suelo', t: 'seg', o: ['Manual', 'Yunta', 'Tractor propio', 'Tractor alquilado'] },
-        { c: 'T3', k: 'riego_fuente', l: 'Fuente del agua de riego', t: 'text' },
-        { c: 'T3', k: 'riego_sistema', l: 'Sistema de riego', t: 'seg', o: ['Ninguno', 'Gravedad', 'Aspersión', 'Goteo'] },
-        { c: 'T3', k: 'riego_frecuencia', l: 'Turno cada', t: 'num', u: 'días', half: true },
-        { c: 'T3', k: 'riego_horas', l: 'Duración del turno', t: 'num', u: 'horas', half: true },
-        { c: 'T4', k: 'semilla_origen', l: 'Origen de la semilla', t: 'multi', o: ['Propia', 'Comprada', 'Certificada'] },
-        { c: 'T4', k: 'variedades', l: 'Variedades que usa', t: 'text' },
-        { c: 'T5', k: 'agroquimicos', l: 'Fertilizantes químicos y plaguicidas', t: 'repeat', add: 'Agregar producto', f: [
-          { k: 'producto', l: 'Producto', t: 'text' },
-          { k: 'tipo', l: 'Tipo', t: 'sel', o: ['Fertilizante', 'Plaguicida'] },
-          { k: 'cantidad_anual', l: 'Cantidad al año', t: 'num', u: 'kg o L' },
-          { k: 'frecuencia', l: 'Frecuencia', t: 'text' }
-        ] },
-        { c: 'T6', k: 'asistencia', l: 'Asistencia técnica en los últimos 2 años', t: 'seg', o: SINO },
-        { c: 'T6', k: 'asistencia_detalle', l: '¿De quién y sobre qué?', t: 'text' },
-        { c: 'T7', k: 'credito', l: '¿Tiene crédito para la finca?', t: 'seg', o: SINO },
-        { c: 'T7', k: 'credito_fuente', l: 'Fuente', t: 'text', half: true },
-        { c: 'T7', k: 'credito_monto', l: 'Monto', t: 'num', u: 'USD', half: true },
-        { c: 'T7', k: 'credito_tasa', l: 'Tasa de interés', t: 'num', u: '% anual', half: true },
-        { c: 'T7', k: 'credito_intereses', l: 'Intereses pagados en el año', t: 'num', u: 'USD', half: true },
-        { c: 'T7', k: 'credito_uso', l: '¿En qué lo usó?', t: 'text' },
-        { c: 'T8', k: 'celular_uso', l: 'Usa el celular o internet para', t: 'multi', o: ['Precios', 'Clima', 'Técnicas', 'No usa'] }
-      ]
+     "c": "I4",
+     "p": "Coordenadas y altitud de la casa.",
+     "nota": "Leer en el GPS.",
+     "partes": [
+      {
+       "k": "I4",
+       "t": "geo"
+      }
+     ]
     },
     {
-      id: 'b4', n: 'Bloque 4', titulo: 'Ecológico',
-      intro: 'Fertilidad, suelo y huella del hogar: agua, energía, residuos, construcciones y alimentos.',
-      campos: [
-        { c: 'E1', k: 'fertilidad', l: 'Prácticas complementarias de fertilidad', t: 'multi', o: ['Abono animal', 'Compost o abono verde', 'Rotación', 'Descanso', 'Pastoreo después de la cosecha', 'Fertilizante químico'] },
-        { c: 'E1', k: 'anos_cultivo', l: 'Años de cultivo seguidos (hoy)', t: 'num', u: 'años', half: true },
-        { c: 'E1', k: 'anos_descanso', l: 'Años de descanso o pasto (hoy)', t: 'num', u: 'años', half: true },
-        { c: 'E1', k: 'anos_descanso_antes', l: 'Años de descanso hace 10 a 20 años', t: 'num', u: 'años' },
-        { c: 'E2', k: 'erosion', l: 'Problemas de erosión o deslizamientos', t: 'seg', o: ['No', 'Leves', 'Fuertes'] },
-        { c: 'E2', k: 'conservacion_practicas', l: 'Obras de conservación', t: 'multi', o: ['Terrazas', 'Zanjas', 'Barreras vivas', 'Curvas de nivel', 'Ninguna'] },
-        { c: 'E3', k: 'rendimiento', l: 'Frente a hace 10 años, con el mismo trabajo cosecha', t: 'seg', o: ['Más', 'Igual', 'Menos'] },
-        { c: 'E3', k: 'rendimiento_causa', l: '¿Por qué?', t: 'text' },
-        { c: 'E4', k: 'agua_fuente', l: 'Fuente del agua de la casa', t: 'text', half: true },
-        { c: 'E4', k: 'agua_animales', l: 'Fuente del agua de los animales', t: 'text', half: true },
-        { c: 'E4', k: 'agua_m3_mes', l: 'Consumo del hogar (planilla)', t: 'num', u: 'm³/mes', half: true },
-        { c: 'E4', k: 'agua_litros_dia', l: 'O estimado en litros', t: 'num', u: 'litros/día', half: true },
-        { c: 'E4', k: 'agua_suficiencia', l: 'El agua alcanza', t: 'seg', o: ['Todo el año', 'Parte del año', 'Nunca'] },
-        { c: 'E4', k: 'agua_conflictos', l: 'Conflictos por el agua', t: 'seg', o: SINO },
-        { c: 'E5', k: 'energia', l: 'Energía que usa al mes', t: 'group', f: [
-          { k: 'gas_cilindros', l: 'Gas (cilindros de 15 kg)', u: 'cilindros' }, { k: 'electricidad_kwh', l: 'Electricidad', u: 'kWh' },
-          { k: 'lena_cargas', l: 'Leña', u: 'cargas' }, { k: 'lena_kg_carga', l: 'Peso de una carga', u: 'kg' },
-          { k: 'gasolina_gal', l: 'Gasolina para la finca', u: 'gal' }, { k: 'diesel_gal', l: 'Diésel para la finca', u: 'gal' }
-        ] },
-        { c: 'E5', k: 'transporte', l: 'Movilidad de la familia a la semana', t: 'group', f: [
-          { k: 'pasajes_usd', l: 'Pasajes', u: 'USD' }, { k: 'combustible_gal', l: 'Combustible de vehículo propio', u: 'gal' }
-        ] },
-        { c: 'E6', k: 'residuos', l: 'Cantidad de residuos', t: 'group', f: [
-          { k: 'organicos_kg_semana', l: 'Orgánicos', u: 'kg/semana' }, { k: 'inorganicos_kg_semana', l: 'Inorgánicos', u: 'kg/semana' },
-          { k: 'envases_anio', l: 'Envases de agroquímicos', u: 'al año' }, { k: 'plasticos_kg_anio', l: 'Plásticos agrícolas', u: 'kg/año' }
-        ] },
-        { c: 'E6', k: 'residuo_envases', l: 'Destino de los envases de agroquímicos', t: 'seg', o: DESTINO_RESIDUO },
-        { c: 'E6', k: 'residuo_plasticos', l: 'Destino de los plásticos', t: 'seg', o: DESTINO_RESIDUO },
-        { c: 'E6', k: 'residuo_cosecha', l: 'Destino de los restos de cosecha', t: 'seg', o: ['Al suelo', 'A los animales', 'Quema', 'Bota'] },
-        { c: 'E6', k: 'residuo_basura', l: 'Destino de la basura de la casa', t: 'seg', o: ['Recolector', 'Quema', 'Entierra', 'Bota'] },
-        { c: 'E7', k: 'vegetacion_ha', l: 'Bosque, páramo o vegetación nativa', t: 'num', u: 'ha', half: true },
-        { c: 'E7', k: 'quema', l: 'Quema para limpiar terrenos', t: 'seg', o: SINO, half: true },
-        { c: 'E7', k: 'vegetacion_uso', l: 'Uso que le da a la vegetación nativa', t: 'text' },
-        { c: 'E7', k: 'construido', l: 'Superficie construida', t: 'group', u: 'm²', f: [
-          { k: 'casa', l: 'Casa' }, { k: 'corrales', l: 'Corrales y establos' },
-          { k: 'galpones', l: 'Galpones e invernaderos' }, { k: 'caminos', l: 'Caminos internos' }
-        ] },
-        { c: 'E8', k: 'clima', l: 'Cambios que ha notado', t: 'multi', o: ['Más heladas', 'Más sequía', 'Lluvias irregulares', 'Más lluvia', 'Ninguno'] },
-        { c: 'E8', k: 'clima_adaptacion', l: '¿Qué ha cambiado en la finca por eso?', t: 'text' },
-        { c: 'E9', k: 'alimentos', l: 'Consumo de una semana normal', t: 'matrix', rows: [
-          { k: 'cereales', l: 'Cereales y tubérculos' }, { k: 'leguminosas', l: 'Leguminosas' },
-          { k: 'hortalizas', l: 'Hortalizas y frutas' }, { k: 'lacteos', l: 'Leche, queso y huevos' },
-          { k: 'res', l: 'Carne de res u ovino' }, { k: 'menores', l: 'Cerdo, aves o cuy' },
-          { k: 'procesados', l: 'Procesados (aceite, azúcar, fideos)' }
-        ], cols: [ { k: 'kg_semana', l: 'Cantidad', u: 'kg/sem' }, { k: 'pct_finca', l: 'De la finca', u: '%' } ] }
-      ]
+     "c": "I5",
+     "p": "Zona agroecológica de la finca.",
+     "nota": "Asignar según la zonificación previa.",
+     "partes": [
+      {
+       "k": "I5",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Hortícola con riego"
+        ],
+        [
+         "2",
+         "Maíz y policultivos de secano"
+        ],
+        [
+         "3",
+         "Pastos y leche"
+        ],
+        [
+         "4",
+         "Mixta"
+        ],
+        [
+         "5",
+         "Otra (anotar)"
+        ]
+       ]
+      },
+      {
+       "k": "I5_otra",
+       "t": "text",
+       "l": "Si es otra, anotar"
+      }
+     ]
     },
     {
-      id: 'b5', n: 'Bloque 5', titulo: 'Cultural',
-      intro: 'Saberes, organización, reciprocidad y aspiraciones.',
-      campos: [
-        { c: 'C1', k: 'autoidentificacion', l: 'Autoidentificación de la familia', t: 'seg', o: ['Indígena', 'Mestiza', 'Montubia', 'Afro', 'Otra'] },
-        { c: 'C1', k: 'idiomas', l: 'Idiomas que se hablan en casa', t: 'multi', o: ['Español', 'Kichwa', 'Otro'] },
-        { c: 'C2', k: 'practicas', l: 'Prácticas tradicionales que mantiene', t: 'multi', o: ['Calendario lunar', 'Semillas nativas', 'Intercambio de semillas', 'Rituales de siembra o cosecha'] },
-        { c: 'C2', k: 'variedades_nativas', l: 'Variedades nativas que conserva', t: 'num', u: 'número' },
-        { c: 'C3', k: 'organizaciones', l: 'Organizaciones en que participa', t: 'multi', o: ['Comuna', 'Junta de agua', 'Asociación de productores', 'Cooperativa', 'Otra'] },
-        { c: 'C3', k: 'cargo', l: '¿Tiene o tuvo algún cargo?', t: 'seg', o: SINO },
-        { c: 'C4', k: 'reciprocidad', l: 'Formas de reciprocidad', t: 'multi', o: ['Minga', 'Cambiamanos', 'Prestamanos'] },
-        { c: 'C4', k: 'reciprocidad_dias', l: 'Días al año', t: 'num', u: 'días' },
-        { c: 'C5', k: 'fiestas', l: 'Producción destinada a fiestas, ofrendas o compromisos', t: 'area' },
-        { c: 'C6', k: 'relevo', l: '¿Algún hijo o hija piensa seguir en la finca?', t: 'seg', o: ['Sí', 'No', 'No sabe'] },
-        { c: 'C6', k: 'relevo_razones', l: '¿Por qué?', t: 'text' },
-        { c: 'C7', k: 'problemas', l: 'Principales problemas de la finca', t: 'area' },
-        { c: 'C7', k: 'prioridad', l: 'Si tuviera apoyo, ¿qué cambiaría primero?', t: 'area' }
-      ]
+     "c": "I6",
+     "p": "¿Qué papel tiene usted en las decisiones de la finca?",
+     "partes": [
+      {
+       "k": "I6",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Decide solo/a"
+        ],
+        [
+         "2",
+         "Decide junto con su pareja"
+        ],
+        [
+         "3",
+         "Ayuda, pero no decide"
+        ],
+        [
+         "4",
+         "Otro"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "I7",
+     "p": "¿Acepta participar y que sus respuestas se usen sin su nombre?",
+     "nota": "Leer el texto de consentimiento.",
+     "partes": [
+      {
+       "k": "I7",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ],
+     "salto": {
+      "si": [
+       "2"
+      ],
+      "fin": true
+     }
     }
-  ];
-
-  // Texto de cada pregunta de la guía (una pantalla por código)
-  const PREGUNTAS = {
-    'I1': 'Datos de la entrevista', 'I2': '¿Dónde está la finca?', 'I3': 'Coordenadas y altitud de la finca',
-    'I4': '¿En qué zona agroecológica está la finca?', 'I5': '¿Quién responde la entrevista?',
-    'I6': '¿La familia da su consentimiento para la entrevista?',
-    'S1–S3': '¿Quiénes viven en este hogar, cuántos días pasan fuera y en qué tareas participan?', 'S4': '¿Alguien trabajó fuera de la finca o migró en el último año?',
-    'S5': '¿Contrata jornaleros?', 'S6': '¿Recibe bonos, pensiones o remesas?',
-    'S7': '¿Con qué servicios cuenta el hogar?', 'S8': '¿Quién toma las decisiones?',
-    'A1–A3': '¿Qué parcelas maneja y qué sembró en cada una?', 'A1': '¿Cuánto paga por la tierra y en impuestos?',
-    'A4': '¿Qué labores hace en cada cultivo, quién y cuántos jornales?', 'A5, A7': '¿Cuánto produjo el último año y qué hizo con la producción?',
-    'A6': '¿Qué animales tiene hoy y cuáles tenía hace un año?', 'A6.1': '¿Cómo se reproducen sus animales?', 'A6.2': '¿Cómo alimenta a sus animales a lo largo del año?', 'A8': '¿Cuánto gastó en insumos y servicios en el año?', 'A9': '¿Dónde y a quién vende?',
-    'A10': '¿Cómo se formó y cómo ha cambiado la finca?', 'A11': '¿Cómo se mueve el dinero de la familia en el año?',
-    'T1': '¿Qué herramientas, equipos e instalaciones tiene?', 'T2': '¿Cómo prepara el suelo?', 'T3': '¿Cómo riega?',
-    'T4': '¿Qué semilla usa?', 'T5': '¿Qué fertilizantes químicos y plaguicidas usa?',
-    'T6': '¿Recibió asistencia técnica en los últimos dos años?', 'T7': '¿Tiene crédito para la finca?',
-    'T8': '¿Usa el celular o internet para la finca?',
-    'E1': '¿Cómo mantiene la fertilidad del suelo y cuánto descansa la tierra?', 'E2': '¿Tiene problemas de erosión? ¿Qué hace para evitarla?',
-    'E3': 'Frente a hace 10 años, ¿cómo rinden sus cosechas?', 'E4': '¿De dónde viene el agua y alcanza todo el año?',
-    'E5': '¿Cuánta energía y transporte usa la familia?', 'E6': '¿Cuántos residuos genera y qué hace con ellos?',
-    'E7': '¿Cuánta vegetación nativa y cuánta superficie construida tiene?', 'E8': '¿Ha notado cambios en el clima?',
-    'E9': '¿Cuánto come la familia en una semana y qué parte sale de la finca?',
-    'C1': '¿Cómo se identifica la familia?', 'C2': '¿Qué prácticas de los mayores mantiene?',
-    'C3': '¿En qué organizaciones participa?', 'C4': '¿Participa en mingas, cambiamanos o prestamanos?',
-    'C5': '¿Qué parte de la producción destina a fiestas u ofrendas?', 'C6': '¿Algún hijo o hija seguirá en la finca?',
-    'C7': '¿Cuáles son los principales problemas y qué cambiaría primero?'
-  };
-
-  const api = { BLOQUES, PREGUNTAS };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.ENTREVISTA = api;
+   ]
+  },
+  {
+   "c": "S1",
+   "m": "S",
+   "t": "Miembros del hogar",
+   "u": "Una fila por persona que vive y come habitualmente en el hogar. Empezar por quien dirige la finca.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "S1.1",
+      "p": "¿Qué parentesco tiene con quien dirige el hogar?",
+      "partes": [
+       {
+        "k": "S1.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Jefe/a"
+         ],
+         [
+          "2",
+          "Cónyuge"
+         ],
+         [
+          "3",
+          "Hijo/a"
+         ],
+         [
+          "4",
+          "Yerno o nuera"
+         ],
+         [
+          "5",
+          "Nieto/a"
+         ],
+         [
+          "6",
+          "Padre, madre o suegro/a"
+         ],
+         [
+          "7",
+          "Otro pariente"
+         ],
+         [
+          "8",
+          "No pariente"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S1.2",
+      "p": "Sexo.",
+      "partes": [
+       {
+        "k": "S1.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Hombre"
+         ],
+         [
+          "2",
+          "Mujer"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S1.3",
+      "p": "¿Cuántos años cumplidos tiene?",
+      "partes": [
+       {
+        "k": "S1.3",
+        "t": "num",
+        "u": "años",
+        "max": 120
+       }
+      ]
+     },
+     {
+      "c": "S1.4",
+      "p": "¿Asiste actualmente a un centro de estudios?",
+      "partes": [
+       {
+        "k": "S1.4",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Sí"
+         ],
+         [
+          "2",
+          "No"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S1.5",
+      "p": "¿Cuál es el nivel más alto que aprobó?",
+      "partes": [
+       {
+        "k": "S1.5",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Ninguno"
+         ],
+         [
+          "2",
+          "Alfabetización"
+         ],
+         [
+          "3",
+          "Educación básica"
+         ],
+         [
+          "4",
+          "Bachillerato"
+         ],
+         [
+          "5",
+          "Superior técnica"
+         ],
+         [
+          "6",
+          "Superior universitaria"
+         ],
+         [
+          "7",
+          "Posgrado"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "add": "Agregar miembro"
+   }
+  },
+  {
+   "c": "S2",
+   "m": "S",
+   "t": "Trabajo de los miembros",
+   "u": "Una fila por cada miembro de S1, con su número de orden. Para menores de 5 años, S2.1 = 2.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "S2.1",
+      "p": "En los últimos 12 meses, ¿trabajó en la finca?",
+      "partes": [
+       {
+        "k": "S2.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Sí"
+         ],
+         [
+          "2",
+          "No"
+         ]
+        ]
+       }
+      ],
+      "salto": {
+       "si": [
+        "2"
+       ],
+       "oculta": [
+        "S2.2",
+        "S2.3"
+       ]
+      }
+     },
+     {
+      "c": "S2.2",
+      "p": "¿Recibe un pago por ese trabajo?",
+      "partes": [
+       {
+        "k": "S2.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Sí"
+         ],
+         [
+          "2",
+          "No"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S2.3",
+      "p": "¿En qué tareas trabaja?",
+      "nota": "Varias respuestas.",
+      "partes": [
+       {
+        "k": "S2.3",
+        "t": "multi",
+        "o": [
+         [
+          "1",
+          "Cultivos"
+         ],
+         [
+          "2",
+          "Animales"
+         ],
+         [
+          "3",
+          "Riego"
+         ],
+         [
+          "4",
+          "Venta"
+         ],
+         [
+          "5",
+          "Elaboración de quesos u otros"
+         ],
+         [
+          "6",
+          "Trabajo doméstico"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S2.4",
+      "p": "En los últimos 12 meses, ¿cuántos días pasó fuera del hogar por trabajo o estudio?",
+      "partes": [
+       {
+        "k": "S2.4",
+        "t": "num",
+        "u": "días",
+        "max": 365
+       }
+      ]
+     }
+    ],
+    "de": "S1"
+   }
+  },
+  {
+   "c": "S3",
+   "m": "S",
+   "t": "Trabajo e ingresos fuera de la finca",
+   "u": "Una fila por miembro que trabajó fuera de la finca en los últimos 12 meses.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "S3.1",
+      "p": "Número de orden del miembro.",
+      "partes": [
+       {
+        "k": "S3.1",
+        "t": "ref",
+        "de": "S1"
+       }
+      ]
+     },
+     {
+      "c": "S3.2",
+      "p": "¿En qué trabajó?",
+      "partes": [
+       {
+        "k": "S3.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Jornalero agrícola"
+         ],
+         [
+          "2",
+          "Construcción"
+         ],
+         [
+          "3",
+          "Comercio"
+         ],
+         [
+          "4",
+          "Servicio doméstico"
+         ],
+         [
+          "5",
+          "Empleado público o privado"
+         ],
+         [
+          "6",
+          "Negocio propio"
+         ],
+         [
+          "7",
+          "Otro"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S3.3",
+      "p": "¿Dónde?",
+      "partes": [
+       {
+        "k": "S3.3",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "San Joaquín"
+         ],
+         [
+          "2",
+          "Cuenca"
+         ],
+         [
+          "3",
+          "Otra ciudad del país"
+         ],
+         [
+          "4",
+          "Exterior"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S3.4",
+      "p": "¿En qué meses?",
+      "partes": [
+       {
+        "k": "S3.4",
+        "t": "meses"
+       }
+      ]
+     },
+     {
+      "c": "S3.5",
+      "p": "¿Cuánto ganó en un mes normal?",
+      "partes": [
+       {
+        "k": "S3.5",
+        "t": "num",
+        "u": "USD/mes"
+       }
+      ]
+     },
+     {
+      "c": "S3.6",
+      "p": "¿Cuánto gastó al mes en transporte, comida y estadía para ese trabajo?",
+      "partes": [
+       {
+        "k": "S3.6",
+        "t": "num",
+        "u": "USD/mes"
+       }
+      ]
+     },
+     {
+      "c": "S3.7",
+      "p": "En los últimos 12 meses, ¿cuánto dinero aportó al hogar?",
+      "partes": [
+       {
+        "k": "S3.7",
+        "t": "num",
+        "u": "USD"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar miembro"
+   }
+  },
+  {
+   "c": "S4",
+   "m": "S",
+   "t": "Trabajo contratado",
+   "u": "Una fila por tipo de trabajador.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "S4.1",
+      "p": "Tipo de trabajador.",
+      "partes": [
+       {
+        "k": "S4.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Permanente"
+         ],
+         [
+          "2",
+          "Ocasional"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S4.2",
+      "p": "¿Cuántos hombres contrató?",
+      "partes": [
+       {
+        "k": "S4.2",
+        "t": "num",
+        "u": "personas"
+       }
+      ]
+     },
+     {
+      "c": "S4.3",
+      "p": "¿Cuántas mujeres contrató?",
+      "partes": [
+       {
+        "k": "S4.3",
+        "t": "num",
+        "u": "personas"
+       }
+      ]
+     },
+     {
+      "c": "S4.4",
+      "p": "En total, ¿cuántos jornales pagó en los últimos 12 meses?",
+      "partes": [
+       {
+        "k": "S4.4",
+        "t": "num",
+        "u": "jornales"
+       }
+      ]
+     },
+     {
+      "c": "S4.5",
+      "p": "¿Cuánto pagó por jornal, incluida la comida si la dio?",
+      "partes": [
+       {
+        "k": "S4.5",
+        "t": "num",
+        "u": "USD/jornal"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar tipo de trabajador"
+   }
+  },
+  {
+   "c": "S5",
+   "m": "S",
+   "t": "Transferencias",
+   "u": "Una fila por tipo de transferencia recibida en los últimos 12 meses.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "S5.1",
+      "p": "Tipo.",
+      "partes": [
+       {
+        "k": "S5.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Bono de Desarrollo Humano"
+         ],
+         [
+          "2",
+          "Pensión de adultos mayores o de discapacidad"
+         ],
+         [
+          "3",
+          "Jubilación (IESS o Seguro Social Campesino)"
+         ],
+         [
+          "4",
+          "Remesas del exterior"
+         ],
+         [
+          "5",
+          "Otra"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "S5.2",
+      "p": "¿Cuánto recibe al mes?",
+      "partes": [
+       {
+        "k": "S5.2",
+        "t": "num",
+        "u": "USD/mes"
+       }
+      ]
+     },
+     {
+      "c": "S5.3",
+      "p": "¿Cuántos meses lo recibió?",
+      "partes": [
+       {
+        "k": "S5.3",
+        "t": "num",
+        "u": "meses",
+        "max": 12
+       }
+      ]
+     }
+    ],
+    "add": "Agregar transferencia"
+   }
+  },
+  {
+   "c": "S6",
+   "m": "S",
+   "t": "Vivienda y servicios",
+   "u": "Una vez por hogar.",
+   "once": [
+    {
+     "c": "S6.1",
+     "p": "¿De dónde obtiene el agua para tomar?",
+     "partes": [
+      {
+       "k": "S6.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Red pública"
+        ],
+        [
+         "2",
+         "Junta de agua (entubada)"
+        ],
+        [
+         "3",
+         "Pozo"
+        ],
+        [
+         "4",
+         "Río, vertiente o acequia"
+        ],
+        [
+         "5",
+         "Otra"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "S6.2",
+     "p": "¿Cómo elimina las aguas servidas del baño?",
+     "partes": [
+      {
+       "k": "S6.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Alcantarillado"
+        ],
+        [
+         "2",
+         "Pozo séptico"
+        ],
+        [
+         "3",
+         "Pozo ciego"
+        ],
+        [
+         "4",
+         "Letrina"
+        ],
+        [
+         "5",
+         "No tiene"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "S6.3",
+     "p": "¿Tiene luz eléctrica?",
+     "partes": [
+      {
+       "k": "S6.3",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "S6.4",
+     "p": "¿Tiene internet en el hogar o en el celular?",
+     "partes": [
+      {
+       "k": "S6.4",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "S6.5",
+     "p": "¿Algún miembro tiene seguro de salud?",
+     "partes": [
+      {
+       "k": "S6.5",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "IESS"
+        ],
+        [
+         "2",
+         "Seguro Social Campesino"
+        ],
+        [
+         "3",
+         "Privado"
+        ],
+        [
+         "4",
+         "Ninguno"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "S7",
+   "m": "S",
+   "t": "Decisiones",
+   "u": "Una respuesta por decisión.",
+   "once": [
+    {
+     "c": "S7.1",
+     "p": "¿Quién decide qué sembrar y qué animales criar?",
+     "partes": [
+      {
+       "k": "S7.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Un hombre solo"
+        ],
+        [
+         "2",
+         "Una mujer sola"
+        ],
+        [
+         "3",
+         "Hombre y mujer juntos"
+        ],
+        [
+         "4",
+         "Otro miembro"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "S7.2",
+     "p": "¿Quién decide qué vender y cuánto?",
+     "partes": [
+      {
+       "k": "S7.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Un hombre solo"
+        ],
+        [
+         "2",
+         "Una mujer sola"
+        ],
+        [
+         "3",
+         "Hombre y mujer juntos"
+        ],
+        [
+         "4",
+         "Otro miembro"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "S7.3",
+     "p": "¿Quién decide en qué se usa el dinero de la finca?",
+     "partes": [
+      {
+       "k": "S7.3",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Un hombre solo"
+        ],
+        [
+         "2",
+         "Una mujer sola"
+        ],
+        [
+         "3",
+         "Hombre y mujer juntos"
+        ],
+        [
+         "4",
+         "Otro miembro"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "A1",
+   "m": "A",
+   "t": "Tenencia de la tierra",
+   "u": "Una fila por forma de tenencia. Si la familia usa una unidad local (cuadra, solar), anotar su equivalencia en m².",
+   "once": [
+    {
+     "c": "A1.1",
+     "p": "Superficie propia con escritura.",
+     "partes": [
+      {
+       "k": "A1.1",
+       "t": "num",
+       "u": "ha"
+      }
+     ]
+    },
+    {
+     "c": "A1.2",
+     "p": "Superficie propia sin escritura.",
+     "partes": [
+      {
+       "k": "A1.2",
+       "t": "num",
+       "u": "ha"
+      }
+     ]
+    },
+    {
+     "c": "A1.3",
+     "p": "Superficie arrendada y pago anual.",
+     "partes": [
+      {
+       "k": "A1.3_ha",
+       "t": "num",
+       "u": "ha",
+       "l": "Superficie"
+      },
+      {
+       "k": "A1.3_usd",
+       "t": "num",
+       "u": "USD/año",
+       "l": "Pago anual"
+      }
+     ]
+    },
+    {
+     "c": "A1.4",
+     "p": "Superficie al partir y parte de la cosecha que entrega.",
+     "partes": [
+      {
+       "k": "A1.4_ha",
+       "t": "num",
+       "u": "ha",
+       "l": "Superficie"
+      },
+      {
+       "k": "A1.4_pct",
+       "t": "num",
+       "u": "%",
+       "l": "Parte de la cosecha",
+       "max": 100
+      }
+     ]
+    },
+    {
+     "c": "A1.5",
+     "p": "Superficie comunal o prestada.",
+     "partes": [
+      {
+       "k": "A1.5",
+       "t": "num",
+       "u": "ha"
+      }
+     ]
+    },
+    {
+     "c": "A1.6",
+     "p": "¿Cuánto pagó de impuesto predial en el último año?",
+     "partes": [
+      {
+       "k": "A1.6",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "A2",
+   "m": "A",
+   "t": "Parcelas",
+   "u": "Una fila por parcela. Medir con GPS durante el recorrido siempre que se pueda.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A2.1",
+      "p": "Número de parcela.",
+      "partes": [
+       {
+        "k": "A2.1",
+        "t": "num",
+        "u": "",
+        "step": "1"
+       }
+      ]
+     },
+     {
+      "c": "A2.2",
+      "p": "Superficie.",
+      "partes": [
+       {
+        "k": "A2.2",
+        "t": "num",
+        "u": "ha",
+        "l": "Superficie"
+       },
+       {
+        "k": "A2.2_med",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "GPS"
+         ],
+         [
+          "2",
+          "Declarada"
+         ]
+        ],
+        "l": "Forma de medición"
+       }
+      ]
+     },
+     {
+      "c": "A2.3",
+      "p": "Uso principal en los últimos 12 meses.",
+      "partes": [
+       {
+        "k": "A2.3",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Cultivo permanente"
+         ],
+         [
+          "2",
+          "Cultivo transitorio y barbecho"
+         ],
+         [
+          "3",
+          "Descanso"
+         ],
+         [
+          "4",
+          "Pasto cultivado"
+         ],
+         [
+          "5",
+          "Pasto natural"
+         ],
+         [
+          "6",
+          "Páramo"
+         ],
+         [
+          "7",
+          "Monte o bosque"
+         ],
+         [
+          "8",
+          "Otros usos"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A2.4",
+      "p": "¿Tiene riego?",
+      "partes": [
+       {
+        "k": "A2.4",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Sí"
+         ],
+         [
+          "2",
+          "No"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A2.5",
+      "p": "Pendiente.",
+      "partes": [
+       {
+        "k": "A2.5",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Plana"
+         ],
+         [
+          "2",
+          "Ondulada"
+         ],
+         [
+          "3",
+          "Inclinada"
+         ],
+         [
+          "4",
+          "Muy inclinada"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A2.6",
+      "p": "Tenencia.",
+      "partes": [
+       {
+        "k": "A2.6",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Propia con escritura"
+         ],
+         [
+          "2",
+          "Propia sin escritura"
+         ],
+         [
+          "3",
+          "Arrendada"
+         ],
+         [
+          "4",
+          "Al partir"
+         ],
+         [
+          "5",
+          "Comunal o prestada"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "add": "Agregar parcela"
+   }
+  },
+  {
+   "c": "A3",
+   "m": "A",
+   "t": "Cultivos y secuencias",
+   "u": "Una fila por cultivo y parcela.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A3.1",
+      "p": "Parcela.",
+      "partes": [
+       {
+        "k": "A3.1",
+        "t": "ref",
+        "de": "A2"
+       }
+      ]
+     },
+     {
+      "c": "A3.2",
+      "p": "Cultivo.",
+      "partes": [
+       {
+        "k": "A3.2",
+        "t": "text",
+        "ph": "Nombre del cultivo"
+       }
+      ]
+     },
+     {
+      "c": "A3.3",
+      "p": "Superficie sembrada en cada ciclo.",
+      "partes": [
+       {
+        "k": "A3.3",
+        "t": "num",
+        "u": "ha"
+       }
+      ]
+     },
+     {
+      "c": "A3.4",
+      "p": "Ciclos o siembras en los últimos 12 meses.",
+      "partes": [
+       {
+        "k": "A3.4",
+        "t": "num",
+        "u": "ciclos"
+       }
+      ]
+     },
+     {
+      "c": "A3.5",
+      "p": "¿Está solo o asociado con otro cultivo?",
+      "partes": [
+       {
+        "k": "A3.5",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Solo"
+         ],
+         [
+          "2",
+          "Asociado"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A3.6",
+      "p": "¿Qué uso tuvo la parcela en cada uno de los tres años anteriores?",
+      "partes": [
+       {
+        "k": "A3.6_1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Cultivo permanente"
+         ],
+         [
+          "2",
+          "Cultivo transitorio y barbecho"
+         ],
+         [
+          "3",
+          "Descanso"
+         ],
+         [
+          "4",
+          "Pasto cultivado"
+         ],
+         [
+          "5",
+          "Pasto natural"
+         ],
+         [
+          "6",
+          "Páramo"
+         ],
+         [
+          "7",
+          "Monte o bosque"
+         ],
+         [
+          "8",
+          "Otros usos"
+         ]
+        ],
+        "l": "Hace 1 año"
+       },
+       {
+        "k": "A3.6_2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Cultivo permanente"
+         ],
+         [
+          "2",
+          "Cultivo transitorio y barbecho"
+         ],
+         [
+          "3",
+          "Descanso"
+         ],
+         [
+          "4",
+          "Pasto cultivado"
+         ],
+         [
+          "5",
+          "Pasto natural"
+         ],
+         [
+          "6",
+          "Páramo"
+         ],
+         [
+          "7",
+          "Monte o bosque"
+         ],
+         [
+          "8",
+          "Otros usos"
+         ]
+        ],
+        "l": "Hace 2 años"
+       },
+       {
+        "k": "A3.6_3",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Cultivo permanente"
+         ],
+         [
+          "2",
+          "Cultivo transitorio y barbecho"
+         ],
+         [
+          "3",
+          "Descanso"
+         ],
+         [
+          "4",
+          "Pasto cultivado"
+         ],
+         [
+          "5",
+          "Pasto natural"
+         ],
+         [
+          "6",
+          "Páramo"
+         ],
+         [
+          "7",
+          "Monte o bosque"
+         ],
+         [
+          "8",
+          "Otros usos"
+         ]
+        ],
+        "l": "Hace 3 años"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar cultivo"
+   }
+  },
+  {
+   "c": "A4",
+   "m": "A",
+   "t": "Calendario de labores",
+   "u": "Una fila por labor de los tres cultivos con mayor superficie.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A4.1",
+      "p": "Cultivo.",
+      "partes": [
+       {
+        "k": "A4.1",
+        "t": "ref",
+        "de": "A3"
+       }
+      ]
+     },
+     {
+      "c": "A4.2",
+      "p": "Labor.",
+      "partes": [
+       {
+        "k": "A4.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Preparación del suelo"
+         ],
+         [
+          "2",
+          "Siembra"
+         ],
+         [
+          "3",
+          "Abonamiento"
+         ],
+         [
+          "4",
+          "Deshierba o aporque"
+         ],
+         [
+          "5",
+          "Riego"
+         ],
+         [
+          "6",
+          "Aplicación de agroquímicos"
+         ],
+         [
+          "7",
+          "Cosecha"
+         ],
+         [
+          "8",
+          "Poscosecha y venta"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A4.3",
+      "p": "¿En qué meses?",
+      "partes": [
+       {
+        "k": "A4.3",
+        "t": "meses"
+       }
+      ]
+     },
+     {
+      "c": "A4.4",
+      "p": "Jornales de hombres de la familia.",
+      "partes": [
+       {
+        "k": "A4.4",
+        "t": "num",
+        "u": "jornales/ciclo"
+       }
+      ]
+     },
+     {
+      "c": "A4.5",
+      "p": "Jornales de mujeres de la familia.",
+      "partes": [
+       {
+        "k": "A4.5",
+        "t": "num",
+        "u": "jornales/ciclo"
+       }
+      ]
+     },
+     {
+      "c": "A4.6",
+      "p": "Jornales contratados.",
+      "partes": [
+       {
+        "k": "A4.6",
+        "t": "num",
+        "u": "jornales/ciclo"
+       }
+      ]
+     },
+     {
+      "c": "A4.7",
+      "p": "Jornales de minga o cambiamanos.",
+      "partes": [
+       {
+        "k": "A4.7",
+        "t": "num",
+        "u": "jornales/ciclo"
+       }
+      ]
+     },
+     {
+      "c": "A4.8",
+      "p": "Tracción usada.",
+      "partes": [
+       {
+        "k": "A4.8",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Manual"
+         ],
+         [
+          "2",
+          "Yunta"
+         ],
+         [
+          "3",
+          "Tractor"
+         ],
+         [
+          "4",
+          "Motocultor"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "add": "Agregar labor"
+   }
+  },
+  {
+   "c": "A5",
+   "m": "A",
+   "t": "Producción y destino de los cultivos",
+   "u": "Una fila por cultivo. Anotar la unidad local y cuántos kilos tiene; si es posible, pesar una unidad.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A5.1",
+      "p": "Cultivo.",
+      "partes": [
+       {
+        "k": "A5.1",
+        "t": "ref",
+        "de": "A3"
+       }
+      ]
+     },
+     {
+      "c": "A5.2",
+      "p": "¿Cuánto cosechó en los últimos 12 meses?",
+      "partes": [
+       {
+        "k": "A5.2",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "A5.2_u",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "kg"
+         ],
+         [
+          "2",
+          "libra"
+         ],
+         [
+          "3",
+          "arroba"
+         ],
+         [
+          "4",
+          "quintal"
+         ],
+         [
+          "5",
+          "saco"
+         ],
+         [
+          "6",
+          "caja"
+         ],
+         [
+          "7",
+          "atado"
+         ],
+         [
+          "8",
+          "unidad"
+         ]
+        ],
+        "l": "Unidad"
+       },
+       {
+        "k": "A5.2_kg",
+        "t": "num",
+        "u": "kg",
+        "l": "Kilos por unidad"
+       }
+      ]
+     },
+     {
+      "c": "A5.3",
+      "p": "¿Cuánto vendió?",
+      "partes": [
+       {
+        "k": "A5.3",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad en la misma unidad"
+       }
+      ]
+     },
+     {
+      "c": "A5.4",
+      "p": "¿A qué precio vendió, en promedio?",
+      "partes": [
+       {
+        "k": "A5.4",
+        "t": "num",
+        "u": "USD/unidad"
+       }
+      ]
+     },
+     {
+      "c": "A5.5",
+      "p": "¿Cuánto consumió la familia?",
+      "partes": [
+       {
+        "k": "A5.5",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A5.6",
+      "p": "¿Cuánto guardó como semilla?",
+      "partes": [
+       {
+        "k": "A5.6",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A5.7",
+      "p": "¿Cuánto dio a sus animales?",
+      "partes": [
+       {
+        "k": "A5.7",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A5.8",
+      "p": "¿Cuánto entregó como pago al dueño de la tierra y cuánto a trabajadores?",
+      "partes": [
+       {
+        "k": "A5.8_rt",
+        "t": "num",
+        "u": "",
+        "l": "Al dueño de la tierra"
+       },
+       {
+        "k": "A5.8_j",
+        "t": "num",
+        "u": "",
+        "l": "A trabajadores"
+       }
+      ]
+     },
+     {
+      "c": "A5.9",
+      "p": "¿Cuánto destinó a fiestas, regalos o compromisos comunitarios?",
+      "partes": [
+       {
+        "k": "A5.9",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A5.10",
+      "p": "¿Cuánto se perdió después de cosechar?",
+      "partes": [
+       {
+        "k": "A5.10",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     }
+    ],
+    "add": "Agregar cultivo"
+   }
+  },
+  {
+   "c": "A6",
+   "m": "A",
+   "t": "Hato y movimientos",
+   "u": "Una fila por especie y categoría: 1 vacas en producción, 2 vacas secas, 3 vaconas, 4 terneros, 5 toros, 6 porcinos reproductores, 7 porcinos de engorde, 8 ovinos, 9 caprinos, 10 caballos, 11 mulas, 12 asnos, 13 gallinas, 14 pollos de engorde, 15 otras aves, 16 cuyes, 17 conejos. Si la familia no tiene animales hoy ni los tuvo hace 12 meses, pasar a A10 y omitir A7 a A9 y E10.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A6.0",
+      "p": "Especie y categoría.",
+      "partes": [
+       {
+        "k": "A6.0",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Vacas en producción"
+         ],
+         [
+          "2",
+          "Vacas secas"
+         ],
+         [
+          "3",
+          "Vaconas"
+         ],
+         [
+          "4",
+          "Terneros"
+         ],
+         [
+          "5",
+          "Toros"
+         ],
+         [
+          "6",
+          "Porcinos reproductores"
+         ],
+         [
+          "7",
+          "Porcinos de engorde"
+         ],
+         [
+          "8",
+          "Ovinos"
+         ],
+         [
+          "9",
+          "Caprinos"
+         ],
+         [
+          "10",
+          "Caballos"
+         ],
+         [
+          "11",
+          "Mulas"
+         ],
+         [
+          "12",
+          "Asnos"
+         ],
+         [
+          "13",
+          "Gallinas"
+         ],
+         [
+          "14",
+          "Pollos de engorde"
+         ],
+         [
+          "15",
+          "Otras aves"
+         ],
+         [
+          "16",
+          "Cuyes"
+         ],
+         [
+          "17",
+          "Conejos"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A6.1",
+      "p": "¿Cuántos tiene hoy?",
+      "partes": [
+       {
+        "k": "A6.1",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A6.2",
+      "p": "¿Cuánto vale hoy uno de ellos?",
+      "partes": [
+       {
+        "k": "A6.2",
+        "t": "num",
+        "u": "USD/cabeza"
+       }
+      ]
+     },
+     {
+      "c": "A6.3",
+      "p": "¿Cuántos tenía hace 12 meses?",
+      "partes": [
+       {
+        "k": "A6.3",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A6.4",
+      "p": "¿Cuántos nacieron?",
+      "partes": [
+       {
+        "k": "A6.4",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A6.5",
+      "p": "¿Cuántos compró y cuánto pagó en total?",
+      "partes": [
+       {
+        "k": "A6.5_n",
+        "t": "num",
+        "u": "",
+        "l": "Número"
+       },
+       {
+        "k": "A6.5_usd",
+        "t": "num",
+        "u": "USD",
+        "l": "Total pagado"
+       }
+      ]
+     },
+     {
+      "c": "A6.6",
+      "p": "¿Cuántos vendió y cuánto recibió en total?",
+      "partes": [
+       {
+        "k": "A6.6_n",
+        "t": "num",
+        "u": "",
+        "l": "Número"
+       },
+       {
+        "k": "A6.6_usd",
+        "t": "num",
+        "u": "USD",
+        "l": "Total recibido"
+       }
+      ]
+     },
+     {
+      "c": "A6.7",
+      "p": "¿Cuántos consumió la familia?",
+      "partes": [
+       {
+        "k": "A6.7",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A6.8",
+      "p": "¿Cuántos murieron o le robaron?",
+      "partes": [
+       {
+        "k": "A6.8",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A6.9",
+      "p": "¿Cuántos regaló o recibió de regalo?",
+      "partes": [
+       {
+        "k": "A6.9",
+        "t": "num",
+        "u": "",
+        "l": "Regalados (−) o recibidos (+)",
+        "min": null
+       }
+      ]
+     }
+    ],
+    "add": "Agregar categoría"
+   }
+  },
+  {
+   "c": "A7",
+   "m": "A",
+   "t": "Parámetros zootécnicos",
+   "u": "Una fila por especie con hembras reproductoras.",
+   "si": "animales",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A7.0",
+      "p": "Especie.",
+      "nota": "Identifica la fila.",
+      "partes": [
+       {
+        "k": "A7.0",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Bovinos"
+         ],
+         [
+          "2",
+          "Porcinos"
+         ],
+         [
+          "3",
+          "Ovinos"
+         ],
+         [
+          "4",
+          "Caprinos"
+         ],
+         [
+          "5",
+          "Equinos"
+         ],
+         [
+          "6",
+          "Aves"
+         ],
+         [
+          "7",
+          "Cuyes"
+         ],
+         [
+          "8",
+          "Conejos"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A7.1",
+      "p": "¿A qué edad tienen el primer parto o la primera postura?",
+      "partes": [
+       {
+        "k": "A7.1",
+        "t": "num",
+        "u": "meses"
+       }
+      ]
+     },
+     {
+      "c": "A7.2",
+      "p": "¿Cada cuántos meses paren?",
+      "partes": [
+       {
+        "k": "A7.2",
+        "t": "num",
+        "u": "meses"
+       }
+      ]
+     },
+     {
+      "c": "A7.3",
+      "p": "¿Cuántos partos tienen antes de venderlas o descartarlas?",
+      "partes": [
+       {
+        "k": "A7.3",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A7.4",
+      "p": "¿Cuántas crías nacen vivas por parto?",
+      "partes": [
+       {
+        "k": "A7.4",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A7.5",
+      "p": "De cada 10 crías, ¿cuántas mueren antes del destete?",
+      "partes": [
+       {
+        "k": "A7.5",
+        "t": "num",
+        "u": "de 10",
+        "max": 10
+       }
+      ]
+     },
+     {
+      "c": "A7.6",
+      "p": "¿Cuántos meses se ordeña cada vaca por parto?",
+      "partes": [
+       {
+        "k": "A7.6",
+        "t": "num",
+        "u": "meses"
+       }
+      ]
+     },
+     {
+      "c": "A7.7",
+      "p": "¿Cuántos litros da una vaca al día, en promedio?",
+      "partes": [
+       {
+        "k": "A7.7",
+        "t": "num",
+        "u": "L/día"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar especie"
+   }
+  },
+  {
+   "c": "A8",
+   "m": "A",
+   "t": "Productos de los animales",
+   "u": "Una fila por producto.",
+   "si": "animales",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A8.1",
+      "p": "Producto.",
+      "partes": [
+       {
+        "k": "A8.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Leche"
+         ],
+         [
+          "2",
+          "Queso o quesillo"
+         ],
+         [
+          "3",
+          "Huevos"
+         ],
+         [
+          "4",
+          "Lana"
+         ],
+         [
+          "5",
+          "Estiércol vendido"
+         ],
+         [
+          "6",
+          "Otro"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A8.2",
+      "p": "¿Cuánto produjo en los últimos 12 meses?",
+      "partes": [
+       {
+        "k": "A8.2",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "A8.2_u",
+        "t": "text",
+        "l": "Unidad local"
+       },
+       {
+        "k": "A8.2_eq",
+        "t": "num",
+        "u": "",
+        "l": "Equivalencia en L, kg o unidades"
+       }
+      ]
+     },
+     {
+      "c": "A8.3",
+      "p": "¿Cuánto vendió y a qué precio?",
+      "partes": [
+       {
+        "k": "A8.3",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad vendida"
+       },
+       {
+        "k": "A8.3_p",
+        "t": "num",
+        "u": "USD/unidad",
+        "l": "Precio"
+       }
+      ]
+     },
+     {
+      "c": "A8.4",
+      "p": "¿Cuánto consumió la familia?",
+      "partes": [
+       {
+        "k": "A8.4",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "A8.5",
+      "p": "¿Cuánto usó en la finca (por ejemplo, leche para terneros)?",
+      "partes": [
+       {
+        "k": "A8.5",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     }
+    ],
+    "add": "Agregar producto"
+   }
+  },
+  {
+   "c": "A9",
+   "m": "A",
+   "t": "Forraje y potrero de referencia",
+   "u": "Una vez por finca con ganado. El potrero se elige durante el recorrido.",
+   "si": "animales",
+   "once": [
+    {
+     "c": "A9.1",
+     "p": "¿En qué meses falta pasto o forraje?",
+     "partes": [
+      {
+       "k": "A9.1",
+       "t": "meses"
+      }
+     ]
+    },
+    {
+     "c": "A9.2",
+     "p": "¿Qué hace cuando falta?",
+     "nota": "Varias respuestas.",
+     "partes": [
+      {
+       "k": "A9.2",
+       "t": "multi",
+       "o": [
+        [
+         "1",
+         "Compra forraje o balanceado"
+        ],
+        [
+         "2",
+         "Arrienda pasto"
+        ],
+        [
+         "3",
+         "Vende animales"
+        ],
+        [
+         "4",
+         "Usa rastrojos"
+        ],
+        [
+         "5",
+         "Nada"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "A9.3",
+     "p": "Superficie del potrero de referencia.",
+     "partes": [
+      {
+       "k": "A9.3",
+       "t": "num",
+       "u": "ha"
+      }
+     ]
+    },
+    {
+     "c": "A9.4",
+     "p": "¿Cuántas veces al año se pastorea o se corta?",
+     "partes": [
+      {
+       "k": "A9.4",
+       "t": "num",
+       "u": "veces/año"
+      }
+     ]
+    },
+    {
+     "c": "A9.5",
+     "p": "¿Cuántos animales adultos entran cada vez?",
+     "partes": [
+      {
+       "k": "A9.5",
+       "t": "num",
+       "u": "animales"
+      }
+     ]
+    },
+    {
+     "c": "A9.6",
+     "p": "¿En cuántos días terminan el pasto?",
+     "partes": [
+      {
+       "k": "A9.6",
+       "t": "num",
+       "u": "días"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "A10",
+   "m": "A",
+   "t": "Insumos y servicios",
+   "u": "Últimos 12 meses. Fertilizantes y plaguicidas se toman de T5 a T7 y no se vuelven a preguntar.",
+   "once": [
+    {
+     "c": "A10.1",
+     "p": "Semillas y plántulas compradas.",
+     "partes": [
+      {
+       "k": "A10.1",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.2",
+     "p": "Abonos orgánicos comprados.",
+     "partes": [
+      {
+       "k": "A10.2_kg",
+       "t": "num",
+       "u": "kg"
+      },
+      {
+       "k": "A10.2_usd",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.3",
+     "p": "Balanceado y forraje comprados.",
+     "partes": [
+      {
+       "k": "A10.3_kg",
+       "t": "num",
+       "u": "kg"
+      },
+      {
+       "k": "A10.3_usd",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.4",
+     "p": "Sal mineral, vacunas, medicinas y servicios veterinarios.",
+     "partes": [
+      {
+       "k": "A10.4",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.5",
+     "p": "Gasolina o diésel para la finca.",
+     "partes": [
+      {
+       "k": "A10.5_l",
+       "t": "num",
+       "u": "L"
+      },
+      {
+       "k": "A10.5_usd",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.6",
+     "p": "Plásticos, fundas, cajas y otros materiales.",
+     "partes": [
+      {
+       "k": "A10.6",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.7",
+     "p": "Alquiler de tractor o motocultor.",
+     "partes": [
+      {
+       "k": "A10.7_h",
+       "t": "num",
+       "u": "horas"
+      },
+      {
+       "k": "A10.7_usd",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.8",
+     "p": "Alquiler de yunta.",
+     "partes": [
+      {
+       "k": "A10.8_d",
+       "t": "num",
+       "u": "días"
+      },
+      {
+       "k": "A10.8_usd",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.9",
+     "p": "Transporte de la cosecha y de los insumos.",
+     "partes": [
+      {
+       "k": "A10.9",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    },
+    {
+     "c": "A10.10",
+     "p": "Tarifa de riego.",
+     "partes": [
+      {
+       "k": "A10.10",
+       "t": "num",
+       "u": "USD"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "A11",
+   "m": "A",
+   "t": "Mercado",
+   "u": "Una fila por cada uno de los tres productos con más ventas.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A11.1",
+      "p": "Producto.",
+      "partes": [
+       {
+        "k": "A11.1",
+        "t": "ref",
+        "de": [
+         "A3",
+         "A8"
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A11.2",
+      "p": "¿Dónde o a quién vende la mayor parte?",
+      "partes": [
+       {
+        "k": "A11.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Feria o mercado de Cuenca, directo"
+         ],
+         [
+          "2",
+          "Intermediario en la finca"
+         ],
+         [
+          "3",
+          "Intermediario en el mercado"
+         ],
+         [
+          "4",
+          "Asociación o feria agroecológica"
+         ],
+         [
+          "5",
+          "Empresa o centro de acopio"
+         ],
+         [
+          "6",
+          "Otro"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "A11.3",
+      "p": "¿Por qué vende ahí?",
+      "partes": [
+       {
+        "k": "A11.3",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Mejor precio"
+         ],
+         [
+          "2",
+          "Pago inmediato"
+         ],
+         [
+          "3",
+          "Cercanía o transporte"
+         ],
+         [
+          "4",
+          "Compra todo el volumen"
+         ],
+         [
+          "5",
+          "No tiene otra opción"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "add": "Agregar producto",
+    "max": 3
+   }
+  },
+  {
+   "c": "A12",
+   "m": "A",
+   "t": "Trayectoria de la familia",
+   "u": "Dotación inicial una vez; luego una fila por evento.",
+   "once": [
+    {
+     "c": "A12.1",
+     "p": "¿En qué año se formó el hogar?",
+     "partes": [
+      {
+       "k": "A12.1",
+       "t": "num",
+       "u": "",
+       "step": "1",
+       "ph": "Año"
+      }
+     ]
+    },
+    {
+     "c": "A12.2",
+     "p": "¿Con cuánta tierra y cuántos bovinos empezó?",
+     "partes": [
+      {
+       "k": "A12.2_ha",
+       "t": "num",
+       "u": "ha",
+       "l": "Tierra"
+      },
+      {
+       "k": "A12.2_bov",
+       "t": "num",
+       "u": "bovinos",
+       "l": "Bovinos"
+      }
+     ]
+    }
+   ],
+   "rep": {
+    "q": [
+     {
+      "c": "A12.3",
+      "p": "Desde entonces, ¿qué compró, heredó, vendió, empezó o dejó?",
+      "partes": [
+       {
+        "k": "A12.3_anio",
+        "t": "num",
+        "u": "",
+        "l": "Año",
+        "step": "1"
+       },
+       {
+        "k": "A12.3",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Compra de tierra"
+         ],
+         [
+          "2",
+          "Venta de tierra"
+         ],
+         [
+          "3",
+          "Herencia"
+         ],
+         [
+          "4",
+          "Compra de ganado"
+         ],
+         [
+          "5",
+          "Venta de ganado por necesidad"
+         ],
+         [
+          "6",
+          "Compra de equipo o invernadero"
+         ],
+         [
+          "7",
+          "Nuevo cultivo o crianza"
+         ],
+         [
+          "8",
+          "Abandono de cultivo o crianza"
+         ]
+        ],
+        "l": "Evento"
+       },
+       {
+        "k": "A12.3_cant",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar evento"
+   }
+  },
+  {
+   "c": "A13",
+   "m": "A",
+   "t": "Liquidez",
+   "u": "Una vez por finca.",
+   "once": [
+    {
+     "c": "A13.1",
+     "p": "¿En qué meses entra más dinero?",
+     "partes": [
+      {
+       "k": "A13.1",
+       "t": "meses"
+      }
+     ]
+    },
+    {
+     "c": "A13.2",
+     "p": "¿En qué meses tiene los mayores gastos?",
+     "partes": [
+      {
+       "k": "A13.2",
+       "t": "meses"
+      }
+     ]
+    },
+    {
+     "c": "A13.3",
+     "p": "Cuando falta dinero, ¿qué hace primero?",
+     "partes": [
+      {
+       "k": "A13.3",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Vende animales menores"
+        ],
+        [
+         "2",
+         "Vende ganado mayor"
+        ],
+        [
+         "3",
+         "Crédito formal"
+        ],
+        [
+         "4",
+         "Préstamo informal (chulco)"
+        ],
+        [
+         "5",
+         "Préstamo de familiares"
+        ],
+        [
+         "6",
+         "Trabajo asalariado o migración"
+        ],
+        [
+         "7",
+         "Reduce gastos"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "A14",
+   "m": "A",
+   "t": "Precios y cantidades en dos años",
+   "u": "Una fila por cada uno de los tres productos y los tres insumos principales.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "A14.1",
+      "p": "Producto o insumo.",
+      "partes": [
+       {
+        "k": "A14.1",
+        "t": "text",
+        "ph": "Producto o insumo"
+       }
+      ]
+     },
+     {
+      "c": "A14.2",
+      "p": "Cantidad y precio en los últimos 12 meses.",
+      "partes": [
+       {
+        "k": "A14.2",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "A14.2_p",
+        "t": "num",
+        "u": "USD/unidad",
+        "l": "Precio"
+       }
+      ]
+     },
+     {
+      "c": "A14.3",
+      "p": "Cantidad y precio en los 12 meses anteriores.",
+      "partes": [
+       {
+        "k": "A14.3",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "A14.3_p",
+        "t": "num",
+        "u": "USD/unidad",
+        "l": "Precio"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar producto o insumo",
+    "max": 6
+   }
+  },
+  {
+   "c": "T1",
+   "m": "T",
+   "t": "Equipos e instalaciones",
+   "u": "Una fila por tipo de equipo.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "T1.1",
+      "p": "Tipo.",
+      "partes": [
+       {
+        "k": "T1.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Bomba de mochila"
+         ],
+         [
+          "2",
+          "Motobomba"
+         ],
+         [
+          "3",
+          "Riego por aspersión o goteo"
+         ],
+         [
+          "4",
+          "Invernadero"
+         ],
+         [
+          "5",
+          "Establo o galpón"
+         ],
+         [
+          "6",
+          "Ordeñadora"
+         ],
+         [
+          "7",
+          "Tractor o motocultor"
+         ],
+         [
+          "8",
+          "Herramientas manuales (conjunto)"
+         ],
+         [
+          "9",
+          "Vehículo"
+         ],
+         [
+          "10",
+          "Otro"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "T1.2",
+      "p": "Cantidad.",
+      "partes": [
+       {
+        "k": "T1.2",
+        "t": "num",
+        "u": ""
+       }
+      ]
+     },
+     {
+      "c": "T1.3",
+      "p": "¿Cuánto vale hoy cada uno?",
+      "partes": [
+       {
+        "k": "T1.3",
+        "t": "num",
+        "u": "USD"
+       }
+      ]
+     },
+     {
+      "c": "T1.4",
+      "p": "¿Cuántos años más le durará?",
+      "partes": [
+       {
+        "k": "T1.4",
+        "t": "num",
+        "u": "años"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar equipo"
+   }
+  },
+  {
+   "c": "T2",
+   "m": "T",
+   "t": "Tracción",
+   "u": "Una vez por finca.",
+   "once": [
+    {
+     "c": "T2.1",
+     "p": "¿Cómo prepara el suelo?",
+     "partes": [
+      {
+       "k": "T2.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "A mano"
+        ],
+        [
+         "2",
+         "Yunta propia"
+        ],
+        [
+         "3",
+         "Yunta alquilada"
+        ],
+        [
+         "4",
+         "Tractor propio"
+        ],
+        [
+         "5",
+         "Tractor alquilado"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "T2.2",
+     "p": "¿Cuántas horas de tractor usó en los últimos 12 meses?",
+     "partes": [
+      {
+       "k": "T2.2",
+       "t": "num",
+       "u": "horas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "T3",
+   "m": "T",
+   "t": "Riego",
+   "u": "Una vez por finca con riego.",
+   "si": "riego",
+   "once": [
+    {
+     "c": "T3.1",
+     "p": "¿De dónde viene el agua de riego?",
+     "partes": [
+      {
+       "k": "T3.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Canal o acequia comunitaria"
+        ],
+        [
+         "2",
+         "Junta de riego"
+        ],
+        [
+         "3",
+         "Pozo"
+        ],
+        [
+         "4",
+         "Río o quebrada"
+        ],
+        [
+         "5",
+         "Reservorio propio"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "T3.2",
+     "p": "¿Con qué sistema riega?",
+     "partes": [
+      {
+       "k": "T3.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Gravedad o surcos"
+        ],
+        [
+         "2",
+         "Aspersión"
+        ],
+        [
+         "3",
+         "Goteo"
+        ],
+        [
+         "4",
+         "Manguera"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "T3.3",
+     "p": "¿Cada cuántos días le toca el turno?",
+     "partes": [
+      {
+       "k": "T3.3",
+       "t": "num",
+       "u": "días"
+      }
+     ]
+    },
+    {
+     "c": "T3.4",
+     "p": "¿Cuántas horas dura el turno?",
+     "partes": [
+      {
+       "k": "T3.4",
+       "t": "num",
+       "u": "horas"
+      }
+     ]
+    },
+    {
+     "c": "T3.5",
+     "p": "segundos que tarda en llenarse un balde de 20 L en la toma.",
+     "nota": "En el recorrido:",
+     "partes": [
+      {
+       "k": "T3.5",
+       "t": "num",
+       "u": "s"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "T4",
+   "m": "T",
+   "t": "Semilla",
+   "u": "Una fila por cultivo de A3.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "T4.1",
+      "p": "¿De dónde obtiene la semilla?",
+      "partes": [
+       {
+        "k": "T4.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Propia"
+         ],
+         [
+          "2",
+          "Intercambio con vecinos"
+         ],
+         [
+          "3",
+          "Comprada en el mercado"
+         ],
+         [
+          "4",
+          "Certificada"
+         ],
+         [
+          "5",
+          "Entregada por un proyecto"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "T4.2",
+      "p": "¿Qué variedad usa?",
+      "partes": [
+       {
+        "k": "T4.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Nativa o local"
+         ],
+         [
+          "2",
+          "Mejorada"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "de": "A3"
+   }
+  },
+  {
+   "c": "T5",
+   "m": "T",
+   "t": "Agroquímicos: producto",
+   "u": "Una fila por producto usado en los últimos 12 meses. Pedir ver el envase y copiar la etiqueta. Registrar en la ficha del Anexo A.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "T5.1",
+      "p": "Nombre comercial.",
+      "partes": [
+       {
+        "k": "T5.1",
+        "t": "text",
+        "ph": "Texto de la etiqueta"
+       }
+      ]
+     },
+     {
+      "c": "T5.2",
+      "p": "Tipo.",
+      "partes": [
+       {
+        "k": "T5.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Insecticida"
+         ],
+         [
+          "2",
+          "Fungicida"
+         ],
+         [
+          "3",
+          "Herbicida"
+         ],
+         [
+          "4",
+          "Fertilizante de suelo"
+         ],
+         [
+          "5",
+          "Fertilizante foliar"
+         ],
+         [
+          "6",
+          "Otro"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "T5.3",
+      "p": "Presentación.",
+      "partes": [
+       {
+        "k": "T5.3",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Líquido"
+         ],
+         [
+          "2",
+          "Polvo"
+         ],
+         [
+          "3",
+          "Gránulo"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "T5.4",
+      "p": "Ingrediente activo.",
+      "partes": [
+       {
+        "k": "T5.4",
+        "t": "text",
+        "ph": "Texto de la etiqueta"
+       }
+      ]
+     },
+     {
+      "c": "T5.5",
+      "p": "Concentración o fórmula.",
+      "partes": [
+       {
+        "k": "T5.5",
+        "t": "num",
+        "u": "",
+        "l": "Valor"
+       },
+       {
+        "k": "T5.5_u",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "g/L"
+         ],
+         [
+          "2",
+          "g/kg"
+         ],
+         [
+          "3",
+          "% p/v"
+         ],
+         [
+          "4",
+          "% p/p"
+         ]
+        ],
+        "l": "Unidad"
+       },
+       {
+        "k": "T5.5_npk",
+        "t": "text",
+        "l": "En fertilizantes, N-P-K",
+        "ph": "10-30-10"
+       }
+      ]
+     },
+     {
+      "c": "T5.6",
+      "p": "Contenido del envase.",
+      "partes": [
+       {
+        "k": "T5.6",
+        "t": "num",
+        "u": "",
+        "l": "Valor"
+       },
+       {
+        "k": "T5.6_u",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "mL"
+         ],
+         [
+          "2",
+          "L"
+         ],
+         [
+          "3",
+          "g"
+         ],
+         [
+          "4",
+          "kg"
+         ]
+        ],
+        "l": "Unidad"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar producto"
+   }
+  },
+  {
+   "c": "T6",
+   "m": "T",
+   "t": "Agroquímicos: dosis y aplicación",
+   "u": "Una fila por producto y cultivo. Llenar la medida delante de la familia y medirla con la jarra o la balanza.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "T6.0",
+      "p": "Producto de T5.",
+      "nota": "Identifica la fila.",
+      "partes": [
+       {
+        "k": "T6.0",
+        "t": "ref",
+        "de": "T5"
+       }
+      ]
+     },
+     {
+      "c": "T6.1",
+      "p": "¿Con qué mide el producto?",
+      "partes": [
+       {
+        "k": "T6.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Tapa del envase"
+         ],
+         [
+          "2",
+          "Copa dosificadora"
+         ],
+         [
+          "3",
+          "Cuchara"
+         ],
+         [
+          "4",
+          "Jeringa"
+         ],
+         [
+          "5",
+          "Sobre o envase entero"
+         ],
+         [
+          "6",
+          "Parte del envase"
+         ],
+         [
+          "7",
+          "Otra"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "T6.2",
+      "p": "cantidad que cabe en esa medida.",
+      "nota": "Medir:",
+      "partes": [
+       {
+        "k": "T6.2",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "T6.2_u",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "mL"
+         ],
+         [
+          "2",
+          "g"
+         ]
+        ],
+        "l": "Unidad"
+       }
+      ]
+     },
+     {
+      "c": "T6.3",
+      "p": "¿Cuántas medidas pone por bomba o tanque?",
+      "partes": [
+       {
+        "k": "T6.3",
+        "t": "num",
+        "u": "medidas"
+       }
+      ]
+     },
+     {
+      "c": "T6.4",
+      "p": "¿De cuántos litros es la bomba o el tanque?",
+      "partes": [
+       {
+        "k": "T6.4",
+        "t": "num",
+        "u": "L"
+       }
+      ]
+     },
+     {
+      "c": "T6.5",
+      "p": "¿Cuántas bombas aplica cada vez?",
+      "partes": [
+       {
+        "k": "T6.5",
+        "t": "num",
+        "u": "bombas"
+       }
+      ]
+     },
+     {
+      "c": "T6.6",
+      "p": "¿En qué cultivo?",
+      "partes": [
+       {
+        "k": "T6.6",
+        "t": "ref",
+        "de": "A3"
+       }
+      ]
+     },
+     {
+      "c": "T6.7",
+      "p": "¿En qué superficie?",
+      "partes": [
+       {
+        "k": "T6.7",
+        "t": "num",
+        "u": "ha"
+       }
+      ]
+     },
+     {
+      "c": "T6.8",
+      "p": "¿Cuántas veces aplica por ciclo?",
+      "partes": [
+       {
+        "k": "T6.8",
+        "t": "num",
+        "u": "veces"
+       }
+      ]
+     },
+     {
+      "c": "T6.9",
+      "p": "¿Cuántos ciclos de ese cultivo hizo en los últimos 12 meses?",
+      "partes": [
+       {
+        "k": "T6.9",
+        "t": "num",
+        "u": "ciclos"
+       }
+      ]
+     }
+    ],
+    "add": "Agregar producto y cultivo"
+   }
+  },
+  {
+   "c": "T7",
+   "m": "T",
+   "t": "Agroquímicos: compras y existencias",
+   "u": "Una fila por producto de T5.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "T7.1",
+      "p": "¿Cuántos envases compró en los últimos 12 meses?",
+      "partes": [
+       {
+        "k": "T7.1",
+        "t": "num",
+        "u": "envases"
+       }
+      ]
+     },
+     {
+      "c": "T7.2",
+      "p": "¿Cuánto pagó por envase?",
+      "partes": [
+       {
+        "k": "T7.2",
+        "t": "num",
+        "u": "USD"
+       }
+      ]
+     },
+     {
+      "c": "T7.3",
+      "p": "¿Cuánto producto tenía guardado hace 12 meses?",
+      "partes": [
+       {
+        "k": "T7.3",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "T7.3_u",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "mL"
+         ],
+         [
+          "2",
+          "g"
+         ]
+        ],
+        "l": "Unidad"
+       }
+      ]
+     },
+     {
+      "c": "T7.4",
+      "p": "¿Cuánto producto le queda hoy?",
+      "partes": [
+       {
+        "k": "T7.4",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "T7.4_u",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "mL"
+         ],
+         [
+          "2",
+          "g"
+         ]
+        ],
+        "l": "Unidad"
+       }
+      ]
+     }
+    ],
+    "de": "T5"
+   }
+  },
+  {
+   "c": "T8",
+   "m": "T",
+   "t": "Asistencia técnica",
+   "u": "Últimos 24 meses.",
+   "once": [
+    {
+     "c": "T8.1",
+     "p": "¿Recibió asistencia técnica o capacitación?",
+     "partes": [
+      {
+       "k": "T8.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ],
+     "salto": {
+      "si": [
+       "2"
+      ],
+      "oculta": [
+       "T8.2",
+       "T8.3"
+      ]
+     }
+    },
+    {
+     "c": "T8.2",
+     "p": "¿De quién?",
+     "nota": "Varias respuestas.",
+     "partes": [
+      {
+       "k": "T8.2",
+       "t": "multi",
+       "o": [
+        [
+         "1",
+         "MAG"
+        ],
+        [
+         "2",
+         "Prefectura, municipio o junta parroquial"
+        ],
+        [
+         "3",
+         "Universidad"
+        ],
+        [
+         "4",
+         "ONG"
+        ],
+        [
+         "5",
+         "Almacén de agroquímicos"
+        ],
+        [
+         "6",
+         "Otro"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "T8.3",
+     "p": "¿Sobre qué tema?",
+     "partes": [
+      {
+       "k": "T8.3",
+       "t": "multi",
+       "o": [
+        [
+         "1",
+         "Plagas y enfermedades"
+        ],
+        [
+         "2",
+         "Fertilización"
+        ],
+        [
+         "3",
+         "Riego"
+        ],
+        [
+         "4",
+         "Ganadería"
+        ],
+        [
+         "5",
+         "Comercialización"
+        ],
+        [
+         "6",
+         "Agroecología"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "T9",
+   "m": "T",
+   "t": "Crédito",
+   "u": "Créditos vigentes o pagados en los últimos 12 meses.",
+   "once": [
+    {
+     "c": "T9.1",
+     "p": "¿Tiene o tuvo crédito para la finca?",
+     "partes": [
+      {
+       "k": "T9.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ],
+     "salto": {
+      "si": [
+       "2"
+      ],
+      "oculta": [
+       "@T9"
+      ]
+     }
+    }
+   ],
+   "rep": {
+    "q": [
+     {
+      "c": "T9.2",
+      "p": "¿De dónde?",
+      "partes": [
+       {
+        "k": "T9.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "BanEcuador"
+         ],
+         [
+          "2",
+          "Cooperativa de ahorro y crédito"
+         ],
+         [
+          "3",
+          "Banco privado"
+         ],
+         [
+          "4",
+          "Prestamista (chulco)"
+         ],
+         [
+          "5",
+          "Familiar"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "T9.3",
+      "p": "Monto y tasa de interés anual.",
+      "partes": [
+       {
+        "k": "T9.3",
+        "t": "num",
+        "u": "USD",
+        "l": "Monto"
+       },
+       {
+        "k": "T9.3_tasa",
+        "t": "num",
+        "u": "% anual",
+        "l": "Tasa de interés"
+       }
+      ]
+     },
+     {
+      "c": "T9.4",
+      "p": "¿Cuánto pagó de intereses en los últimos 12 meses?",
+      "partes": [
+       {
+        "k": "T9.4",
+        "t": "num",
+        "u": "USD"
+       }
+      ]
+     },
+     {
+      "c": "T9.5",
+      "p": "¿En qué lo usó?",
+      "partes": [
+       {
+        "k": "T9.5",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Insumos"
+         ],
+         [
+          "2",
+          "Animales"
+         ],
+         [
+          "3",
+          "Tierra"
+         ],
+         [
+          "4",
+          "Equipos o infraestructura"
+         ],
+         [
+          "5",
+          "Consumo o salud"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "add": "Agregar crédito"
+   }
+  },
+  {
+   "c": "T10",
+   "m": "T",
+   "t": "Información",
+   "u": "Una vez por finca.",
+   "once": [
+    {
+     "c": "T10.1",
+     "p": "¿Usa el celular o internet para asuntos de la finca?",
+     "partes": [
+      {
+       "k": "T10.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ],
+     "salto": {
+      "si": [
+       "2"
+      ],
+      "oculta": [
+       "T10.2"
+      ]
+     }
+    },
+    {
+     "c": "T10.2",
+     "p": "¿Para qué?",
+     "nota": "Varias respuestas.",
+     "partes": [
+      {
+       "k": "T10.2",
+       "t": "multi",
+       "o": [
+        [
+         "1",
+         "Precios"
+        ],
+        [
+         "2",
+         "Clima"
+        ],
+        [
+         "3",
+         "Técnicas"
+        ],
+        [
+         "4",
+         "Contacto con compradores"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E1",
+   "m": "E",
+   "t": "Gestión de la fertilidad",
+   "u": "Una fila por parcela de A2.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "E1.1",
+      "p": "¿Cómo recupera la fertilidad de esta parcela, principalmente?",
+      "partes": [
+       {
+        "k": "E1.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Descanso largo"
+         ],
+         [
+          "2",
+          "Animales en la parcela o corrales"
+         ],
+         [
+          "3",
+          "Rotación de pasto y cultivo"
+         ],
+         [
+          "4",
+          "Fertilizantes químicos"
+         ],
+         [
+          "5",
+          "Compost, abonos orgánicos o árboles"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "E1.2",
+      "p": "¿Cuántos años seguidos se cultiva hoy antes de descansar?",
+      "partes": [
+       {
+        "k": "E1.2",
+        "t": "num",
+        "u": "años"
+       }
+      ]
+     },
+     {
+      "c": "E1.3",
+      "p": "¿Cuántos años descansa hoy?",
+      "partes": [
+       {
+        "k": "E1.3",
+        "t": "num",
+        "u": "años"
+       }
+      ]
+     },
+     {
+      "c": "E1.4",
+      "p": "Hace unos 15 años, ¿cuántos años descansaba?",
+      "partes": [
+       {
+        "k": "E1.4",
+        "t": "num",
+        "u": "años"
+       }
+      ]
+     }
+    ],
+    "de": "A2"
+   }
+  },
+  {
+   "c": "E2",
+   "m": "E",
+   "t": "Conservación del suelo",
+   "u": "Una vez por finca.",
+   "once": [
+    {
+     "c": "E2.1",
+     "p": "¿Tiene problemas de erosión o deslizamientos?",
+     "partes": [
+      {
+       "k": "E2.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Erosión en surcos o cárcavas"
+        ],
+        [
+         "2",
+         "Deslizamientos"
+        ],
+        [
+         "3",
+         "Ambos"
+        ],
+        [
+         "4",
+         "Ninguno"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "E2.2",
+     "p": "¿Qué prácticas de conservación usa?",
+     "nota": "Varias respuestas.",
+     "partes": [
+      {
+       "k": "E2.2",
+       "t": "multi",
+       "o": [
+        [
+         "1",
+         "Terrazas"
+        ],
+        [
+         "2",
+         "Zanjas de desviación"
+        ],
+        [
+         "3",
+         "Barreras vivas"
+        ],
+        [
+         "4",
+         "Surcos en contorno"
+        ],
+        [
+         "5",
+         "Abonos verdes o cobertura"
+        ],
+        [
+         "6",
+         "Ninguna"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "E2.3",
+     "p": "¿En qué superficie?",
+     "partes": [
+      {
+       "k": "E2.3",
+       "t": "num",
+       "u": "ha"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E3",
+   "m": "E",
+   "t": "Rendimiento comparado",
+   "u": "Una vez por finca.",
+   "once": [
+    {
+     "c": "E3.1",
+     "p": "Comparado con hace 10 años y con el mismo trabajo, sus cosechas rinden…",
+     "partes": [
+      {
+       "k": "E3.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Más"
+        ],
+        [
+         "2",
+         "Igual"
+        ],
+        [
+         "3",
+         "Menos"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "E3.2",
+     "p": "¿Cuál es la causa principal?",
+     "partes": [
+      {
+       "k": "E3.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Suelo cansado"
+        ],
+        [
+         "2",
+         "Plagas y enfermedades"
+        ],
+        [
+         "3",
+         "Clima"
+        ],
+        [
+         "4",
+         "Menos abono"
+        ],
+        [
+         "5",
+         "Menos mano de obra"
+        ],
+        [
+         "6",
+         "Mejores técnicas"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E4",
+   "m": "E",
+   "t": "Agua de la casa",
+   "u": "Una vez por hogar. La fuente ya está en S6.1.",
+   "once": [
+    {
+     "c": "E4.1",
+     "p": "¿Cuántos metros cúbicos marca la planilla de agua al mes?",
+     "partes": [
+      {
+       "k": "E4.1",
+       "t": "num",
+       "u": "m³/mes"
+      }
+     ]
+    },
+    {
+     "c": "E4.2",
+     "p": "Si no tiene planilla: ¿cuántos baldes usa al día y de cuántos litros?",
+     "partes": [
+      {
+       "k": "E4.2",
+       "t": "num",
+       "u": "baldes/día",
+       "l": "Baldes al día"
+      },
+      {
+       "k": "E4.2_l",
+       "t": "num",
+       "u": "L",
+       "l": "Litros por balde"
+      }
+     ]
+    },
+    {
+     "c": "E4.3",
+     "p": "¿El agua alcanza todo el año?",
+     "partes": [
+      {
+       "k": "E4.3",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      },
+      {
+       "k": "E4.3_meses",
+       "t": "text",
+       "l": "Meses de escasez"
+      }
+     ]
+    },
+    {
+     "c": "E4.4",
+     "p": "¿Ha tenido conflictos por el agua en los últimos 2 años?",
+     "partes": [
+      {
+       "k": "E4.4",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E5",
+   "m": "E",
+   "t": "Energía y transporte",
+   "u": "Una vez por hogar. El combustible de la finca ya está en A10.5.",
+   "once": [
+    {
+     "c": "E5.1",
+     "p": "¿Cuántos cilindros de gas de 15 kg usa al mes?",
+     "partes": [
+      {
+       "k": "E5.1",
+       "t": "num",
+       "u": "cilindros/mes"
+      }
+     ]
+    },
+    {
+     "c": "E5.2",
+     "p": "¿Cuántos kWh marca la planilla de luz al mes?",
+     "partes": [
+      {
+       "k": "E5.2",
+       "t": "num",
+       "u": "kWh/mes"
+      }
+     ]
+    },
+    {
+     "c": "E5.3",
+     "p": "¿Cuántas cargas de leña usa al mes?",
+     "nota": "Pesar una carga.",
+     "partes": [
+      {
+       "k": "E5.3",
+       "t": "num",
+       "u": "cargas/mes",
+       "l": "Cargas al mes"
+      },
+      {
+       "k": "E5.3_kg",
+       "t": "num",
+       "u": "kg",
+       "l": "Kilos por carga"
+      }
+     ]
+    },
+    {
+     "c": "E5.4",
+     "p": "¿Cuánto gasta la familia a la semana en pasajes?",
+     "partes": [
+      {
+       "k": "E5.4",
+       "t": "num",
+       "u": "USD/semana"
+      }
+     ]
+    },
+    {
+     "c": "E5.5",
+     "p": "¿Cuántos litros de combustible usa a la semana en vehículo propio?",
+     "partes": [
+      {
+       "k": "E5.5",
+       "t": "num",
+       "u": "L/semana"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E6",
+   "m": "E",
+   "t": "Residuos",
+   "u": "Una vez por hogar.",
+   "once": [
+    {
+     "c": "E6.1",
+     "p": "¿Cuántos kilos de basura orgánica genera a la semana?",
+     "partes": [
+      {
+       "k": "E6.1",
+       "t": "num",
+       "u": "kg/semana"
+      }
+     ]
+    },
+    {
+     "c": "E6.2",
+     "p": "¿Cuántos kilos de basura inorgánica genera a la semana?",
+     "partes": [
+      {
+       "k": "E6.2",
+       "t": "num",
+       "u": "kg/semana"
+      }
+     ]
+    },
+    {
+     "c": "E6.3",
+     "p": "¿Qué hace con la basura?",
+     "nota": "Una respuesta por tipo.",
+     "partes": [
+      {
+       "k": "E6.3_org",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Compost o a los animales"
+        ],
+        [
+         "2",
+         "Recolector municipal"
+        ],
+        [
+         "3",
+         "Reciclaje"
+        ],
+        [
+         "4",
+         "Quema"
+        ],
+        [
+         "5",
+         "Entierro"
+        ],
+        [
+         "6",
+         "Botadero o quebrada"
+        ]
+       ],
+       "l": "Basura orgánica"
+      },
+      {
+       "k": "E6.3_inorg",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Compost o a los animales"
+        ],
+        [
+         "2",
+         "Recolector municipal"
+        ],
+        [
+         "3",
+         "Reciclaje"
+        ],
+        [
+         "4",
+         "Quema"
+        ],
+        [
+         "5",
+         "Entierro"
+        ],
+        [
+         "6",
+         "Botadero o quebrada"
+        ]
+       ],
+       "l": "Basura inorgánica"
+      }
+     ]
+    },
+    {
+     "c": "E6.4",
+     "p": "¿Cuántos envases de agroquímicos desecha al año?",
+     "partes": [
+      {
+       "k": "E6.4",
+       "t": "num",
+       "u": "envases/año"
+      }
+     ]
+    },
+    {
+     "c": "E6.5",
+     "p": "¿Qué hace con esos envases?",
+     "partes": [
+      {
+       "k": "E6.5",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Triple lavado y centro de acopio"
+        ],
+        [
+         "2",
+         "Recolector municipal"
+        ],
+        [
+         "3",
+         "Quema"
+        ],
+        [
+         "4",
+         "Entierro"
+        ],
+        [
+         "5",
+         "Quedan en el campo"
+        ],
+        [
+         "6",
+         "Los reutiliza"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E7",
+   "m": "E",
+   "t": "Tierra conservada y construida",
+   "u": "Una vez por finca.",
+   "once": [
+    {
+     "c": "E7.1",
+     "p": "¿Cuánta superficie es bosque, páramo o vegetación nativa?",
+     "partes": [
+      {
+       "k": "E7.1",
+       "t": "num",
+       "u": "ha"
+      }
+     ]
+    },
+    {
+     "c": "E7.2",
+     "p": "¿Para qué la usa?",
+     "partes": [
+      {
+       "k": "E7.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Solo conservación"
+        ],
+        [
+         "2",
+         "Leña"
+        ],
+        [
+         "3",
+         "Pastoreo"
+        ],
+        [
+         "4",
+         "Protección de agua"
+        ],
+        [
+         "5",
+         "Otro"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "E7.3",
+     "p": "¿Cuántos m² ocupan la casa, los corrales, los galpones, los invernaderos y los caminos?",
+     "partes": [
+      {
+       "k": "E7.3",
+       "t": "num",
+       "u": "m²"
+      }
+     ]
+    },
+    {
+     "c": "E7.4",
+     "p": "¿Quema para limpiar terrenos?",
+     "partes": [
+      {
+       "k": "E7.4",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      },
+      {
+       "k": "E7.4_veces",
+       "t": "num",
+       "u": "veces/año",
+       "l": "Veces al año"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E8",
+   "m": "E",
+   "t": "Clima",
+   "u": "Una vez por finca.",
+   "once": [
+    {
+     "c": "E8.1",
+     "p": "En los últimos 10 años, ¿qué cambios ha notado?",
+     "nota": "Varias respuestas.",
+     "partes": [
+      {
+       "k": "E8.1",
+       "t": "multi",
+       "o": [
+        [
+         "1",
+         "Más heladas"
+        ],
+        [
+         "2",
+         "Más sequía"
+        ],
+        [
+         "3",
+         "Lluvias más fuertes"
+        ],
+        [
+         "4",
+         "Lluvias fuera de época"
+        ],
+        [
+         "5",
+         "Ninguno"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "E8.2",
+     "p": "¿Qué ha cambiado en la finca por eso?",
+     "nota": "Varias respuestas.",
+     "partes": [
+      {
+       "k": "E8.2",
+       "t": "multi",
+       "o": [
+        [
+         "1",
+         "Fechas de siembra"
+        ],
+        [
+         "2",
+         "Variedades"
+        ],
+        [
+         "3",
+         "Más riego"
+        ],
+        [
+         "4",
+         "Más cultivos diferentes"
+        ],
+        [
+         "5",
+         "Nada"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "E9",
+   "m": "E",
+   "t": "Consumo de alimentos",
+   "u": "Una fila por grupo. Período: últimos 7 días. Anotar la unidad local y su equivalencia en kg o L.",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "E9.1",
+      "p": "¿Cuánto consumió la familia en los últimos 7 días?",
+      "nota": "Grupos: cereales y tubérculos; leguminosas; hortalizas y frutas; leche, queso y huevos; carne de res u ovino; carne de cerdo, aves o cuy; pescado; procesados (aceite, azúcar, fideos, enlatados).",
+      "partes": [
+       {
+        "k": "E9.1",
+        "t": "num",
+        "u": "",
+        "l": "Cantidad"
+       },
+       {
+        "k": "E9.1_u",
+        "t": "text",
+        "l": "Unidad local"
+       },
+       {
+        "k": "E9.1_eq",
+        "t": "num",
+        "u": "kg o L",
+        "l": "Equivalencia"
+       }
+      ]
+     },
+     {
+      "c": "E9.2",
+      "p": "¿Qué parte de eso salió de la finca?",
+      "partes": [
+       {
+        "k": "E9.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Nada"
+         ],
+         [
+          "2",
+          "Poco (≈ 25 %)"
+         ],
+         [
+          "3",
+          "La mitad"
+         ],
+         [
+          "4",
+          "Casi todo (≈ 75 %)"
+         ],
+         [
+          "5",
+          "Todo"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "fijas": [
+     "Cereales y tubérculos",
+     "Leguminosas",
+     "Hortalizas y frutas",
+     "Leche, queso y huevos",
+     "Carne de res u ovino",
+     "Carne de cerdo, aves o cuy",
+     "Pescado",
+     "Procesados (aceite, azúcar, fideos, enlatados)"
+    ]
+   }
+  },
+  {
+   "c": "E10",
+   "m": "E",
+   "t": "Estiércol",
+   "u": "Una fila por especie de A6.",
+   "si": "animales",
+   "once": [],
+   "rep": {
+    "q": [
+     {
+      "c": "E10.1",
+      "p": "¿Dónde pasan la noche los animales?",
+      "partes": [
+       {
+        "k": "E10.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Potrero"
+         ],
+         [
+          "2",
+          "Corral"
+         ],
+         [
+          "3",
+          "Establo"
+         ],
+         [
+          "4",
+          "Jaula o galpón"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "E10.2",
+      "p": "¿Qué hace con el estiércol que recoge?",
+      "partes": [
+       {
+        "k": "E10.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Lo aplica fresco a los cultivos"
+         ],
+         [
+          "2",
+          "Lo amontona y luego lo aplica"
+         ],
+         [
+          "3",
+          "Lo composta"
+         ],
+         [
+          "4",
+          "Lo vende o regala"
+         ],
+         [
+          "5",
+          "Se acumula sin uso"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "E10.3",
+      "p": "¿Cuánto aplica al año y en qué cultivos?",
+      "nota": "Pesar un saco o una carretilla.",
+      "partes": [
+       {
+        "k": "E10.3",
+        "t": "num",
+        "u": "",
+        "l": "Sacos o carretillas"
+       },
+       {
+        "k": "E10.3_kg",
+        "t": "num",
+        "u": "kg",
+        "l": "Kilos por unidad"
+       },
+       {
+        "k": "E10.3_cult",
+        "t": "ref",
+        "de": "A3",
+        "l": "Cultivo"
+       }
+      ]
+     },
+     {
+      "c": "E10.4",
+      "p": "¿Cuántas horas al día pasan los animales en corral, establo o galpón?",
+      "partes": [
+       {
+        "k": "E10.4",
+        "t": "num",
+        "u": "horas",
+        "max": 24
+       }
+      ]
+     }
+    ],
+    "de": "A6"
+   }
+  },
+  {
+   "c": "C1",
+   "m": "C",
+   "t": "Identidad",
+   "u": "Una vez por hogar, respondida por el informante.",
+   "once": [
+    {
+     "c": "C1.1",
+     "p": "Según su cultura y costumbres, ¿cómo se identifica?",
+     "partes": [
+      {
+       "k": "C1.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Indígena"
+        ],
+        [
+         "2",
+         "Afroecuatoriana o afrodescendiente"
+        ],
+        [
+         "3",
+         "Negra"
+        ],
+        [
+         "4",
+         "Mulata"
+        ],
+        [
+         "5",
+         "Montubia"
+        ],
+        [
+         "6",
+         "Mestiza"
+        ],
+        [
+         "7",
+         "Blanca"
+        ],
+        [
+         "8",
+         "Otra"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "C1.2",
+     "p": "¿Qué idioma se habla en casa?",
+     "partes": [
+      {
+       "k": "C1.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Castellano"
+        ],
+        [
+         "2",
+         "Kichwa"
+        ],
+        [
+         "3",
+         "Ambos"
+        ],
+        [
+         "4",
+         "Otro"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "C2",
+   "m": "C",
+   "t": "Saberes y prácticas",
+   "u": "Una respuesta por práctica.",
+   "once": [
+    {
+     "c": "C2.1",
+     "p": "¿Usa el calendario lunar para sembrar, podar o cosechar?",
+     "partes": [
+      {
+       "k": "C2.1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "C2.2",
+     "p": "¿Guarda semillas nativas propias?",
+     "partes": [
+      {
+       "k": "C2.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "C2.3",
+     "p": "¿Intercambia semillas con otras familias?",
+     "partes": [
+      {
+       "k": "C2.3",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "C2.4",
+     "p": "¿Hace rituales o fiestas de siembra o cosecha?",
+     "partes": [
+      {
+       "k": "C2.4",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "C2.5",
+     "p": "¿Siembra asociaciones tradicionales (por ejemplo, maíz con fréjol)?",
+     "partes": [
+      {
+       "k": "C2.5",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "C2.6",
+     "p": "¿Prepara en la finca abonos orgánicos o caldos?",
+     "partes": [
+      {
+       "k": "C2.6",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Sí"
+        ],
+        [
+         "2",
+         "No"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "c": "C2.7",
+     "p": "¿Cómo maneja la producción?",
+     "partes": [
+      {
+       "k": "C2.7",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Orgánica certificada"
+        ],
+        [
+         "2",
+         "Agroecológica con garantía de feria"
+        ],
+        [
+         "3",
+         "Sin químicos, sin certificar"
+        ],
+        [
+         "4",
+         "Convencional"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "C3",
+   "m": "C",
+   "t": "Organización y reciprocidad",
+   "u": "Una respuesta por organización.",
+   "once": [
+    {
+     "c": "C3.3",
+     "p": "¿Cuántos días al año participa en mingas?",
+     "partes": [
+      {
+       "k": "C3.3",
+       "t": "num",
+       "u": "días/año"
+      }
+     ]
+    },
+    {
+     "c": "C3.4",
+     "p": "¿Cuántos días al año da y recibe en cambiamanos o prestamanos?",
+     "partes": [
+      {
+       "k": "C3.4_dados",
+       "t": "num",
+       "u": "días",
+       "l": "Días dados"
+      },
+      {
+       "k": "C3.4_rec",
+       "t": "num",
+       "u": "días",
+       "l": "Días recibidos"
+      }
+     ]
+    }
+   ],
+   "rep": {
+    "q": [
+     {
+      "c": "C3.1",
+      "p": "¿Participa en…?",
+      "nota": "Leer cada opción.",
+      "partes": [
+       {
+        "k": "C3.1",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Sí"
+         ],
+         [
+          "2",
+          "No"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "c": "C3.2",
+      "p": "¿Tiene o tuvo un cargo directivo?",
+      "partes": [
+       {
+        "k": "C3.2",
+        "t": "one",
+        "o": [
+         [
+          "1",
+          "Sí"
+         ],
+         [
+          "2",
+          "No"
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "fijas": [
+     "Comuna o cabildo",
+     "Junta de agua o de riego",
+     "Asociación de productores",
+     "Feria agroecológica",
+     "Cooperativa",
+     "Comité barrial o junta parroquial"
+    ]
+   }
+  },
+  {
+   "c": "C4",
+   "m": "C",
+   "t": "Relevo generacional",
+   "u": "Una vez por hogar.",
+   "once": [
+    {
+     "c": "C4.1",
+     "p": "¿Cuántos hijos e hijas de 15 años o más tiene?",
+     "partes": [
+      {
+       "k": "C4.1",
+       "t": "num",
+       "u": "hijos/as"
+      }
+     ],
+     "salto": {
+      "si": [
+       "0"
+      ],
+      "oculta": [
+       "C4.2",
+       "C4.3"
+      ]
+     }
+    },
+    {
+     "c": "C4.2",
+     "p": "¿Cuántos piensan seguir trabajando la finca?",
+     "partes": [
+      {
+       "k": "C4.2",
+       "t": "num",
+       "u": "hijos/as"
+      }
+     ]
+    },
+    {
+     "c": "C4.3",
+     "p": "Para quienes no seguirán, ¿cuál es la razón principal?",
+     "partes": [
+      {
+       "k": "C4.3",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Ingreso bajo"
+        ],
+        [
+         "2",
+         "Falta de tierra"
+        ],
+        [
+         "3",
+         "Estudios o profesión"
+        ],
+        [
+         "4",
+         "Migración"
+        ],
+        [
+         "5",
+         "Trabajo duro y poco valorado"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "c": "C5",
+   "m": "C",
+   "t": "Problemas y prioridades",
+   "u": "Una vez por finca. Al final de la entrevista.",
+   "once": [
+    {
+     "c": "C5.1",
+     "p": "¿Cuáles son los tres problemas principales de la finca, en orden?",
+     "partes": [
+      {
+       "k": "C5.1_1",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Falta de agua de riego"
+        ],
+        [
+         "2",
+         "Precios bajos"
+        ],
+        [
+         "3",
+         "Plagas y enfermedades"
+        ],
+        [
+         "4",
+         "Costo de insumos"
+        ],
+        [
+         "5",
+         "Falta de mano de obra"
+        ],
+        [
+         "6",
+         "Suelo cansado o erosión"
+        ],
+        [
+         "7",
+         "Falta de tierra"
+        ],
+        [
+         "8",
+         "Clima"
+        ],
+        [
+         "9",
+         "Falta de crédito"
+        ],
+        [
+         "10",
+         "Comercialización"
+        ],
+        [
+         "11",
+         "Otro"
+        ]
+       ],
+       "l": "Primero"
+      },
+      {
+       "k": "C5.1_2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Falta de agua de riego"
+        ],
+        [
+         "2",
+         "Precios bajos"
+        ],
+        [
+         "3",
+         "Plagas y enfermedades"
+        ],
+        [
+         "4",
+         "Costo de insumos"
+        ],
+        [
+         "5",
+         "Falta de mano de obra"
+        ],
+        [
+         "6",
+         "Suelo cansado o erosión"
+        ],
+        [
+         "7",
+         "Falta de tierra"
+        ],
+        [
+         "8",
+         "Clima"
+        ],
+        [
+         "9",
+         "Falta de crédito"
+        ],
+        [
+         "10",
+         "Comercialización"
+        ],
+        [
+         "11",
+         "Otro"
+        ]
+       ],
+       "l": "Segundo"
+      },
+      {
+       "k": "C5.1_3",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Falta de agua de riego"
+        ],
+        [
+         "2",
+         "Precios bajos"
+        ],
+        [
+         "3",
+         "Plagas y enfermedades"
+        ],
+        [
+         "4",
+         "Costo de insumos"
+        ],
+        [
+         "5",
+         "Falta de mano de obra"
+        ],
+        [
+         "6",
+         "Suelo cansado o erosión"
+        ],
+        [
+         "7",
+         "Falta de tierra"
+        ],
+        [
+         "8",
+         "Clima"
+        ],
+        [
+         "9",
+         "Falta de crédito"
+        ],
+        [
+         "10",
+         "Comercialización"
+        ],
+        [
+         "11",
+         "Otro"
+        ]
+       ],
+       "l": "Tercero"
+      }
+     ]
+    },
+    {
+     "c": "C5.2",
+     "p": "Si tuviera apoyo, ¿qué cambiaría primero?",
+     "partes": [
+      {
+       "k": "C5.2",
+       "t": "one",
+       "o": [
+        [
+         "1",
+         "Falta de agua de riego"
+        ],
+        [
+         "2",
+         "Precios bajos"
+        ],
+        [
+         "3",
+         "Plagas y enfermedades"
+        ],
+        [
+         "4",
+         "Costo de insumos"
+        ],
+        [
+         "5",
+         "Falta de mano de obra"
+        ],
+        [
+         "6",
+         "Suelo cansado o erosión"
+        ],
+        [
+         "7",
+         "Falta de tierra"
+        ],
+        [
+         "8",
+         "Clima"
+        ],
+        [
+         "9",
+         "Falta de crédito"
+        ],
+        [
+         "10",
+         "Comercialización"
+        ],
+        [
+         "11",
+         "Otro"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "CIERRE": {
+  "c": "Q",
+  "t": "Cierre de la entrevista",
+  "u": "Agradezca la participación y recuerde que la información se trata de forma confidencial y solo con fines académicos.",
+  "once": [
+   {
+    "c": "Q1",
+    "p": "Calidad estimada de la información.",
+    "nota": "Asignar al terminar, sin consultar a la familia.",
+    "partes": [
+     {
+      "k": "Q1",
+      "t": "one",
+      "o": [
+       [
+        "1",
+        "Alta"
+       ],
+       [
+        "2",
+        "Media"
+       ],
+       [
+        "3",
+        "Baja"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "c": "Q2",
+    "p": "Justificación de la calificación e inconsistencias detectadas (códigos afectados).",
+    "partes": [
+     {
+      "k": "Q2",
+      "t": "area"
+     }
+    ]
+   }
+  ]
+ }
+};
+  if (typeof module !== 'undefined' && module.exports) module.exports = ENCUESTA;
+  else root.ENCUESTA = ENCUESTA;
 })(this);
