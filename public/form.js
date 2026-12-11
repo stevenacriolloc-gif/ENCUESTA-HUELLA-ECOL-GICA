@@ -310,7 +310,7 @@
   function inicio() {
     paso = -1;
     const total = E.GRUPOS.reduce((s, g) => s + (g.once || []).length + (g.rep ? g.rep.q.filter((q) => !/\.0$/.test(q.c) || q.c === 'A6.0').length : 0), 0);
-    $('head').innerHTML = '';
+    cabecera('Cuestionario a familias productoras de San Joaquín');
     $('dotsWrap').classList.add('off');
     progreso(0);
     $('card').classList.add('bare');
