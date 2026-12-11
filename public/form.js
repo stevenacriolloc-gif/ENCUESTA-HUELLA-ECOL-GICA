@@ -267,11 +267,11 @@
       }
       cont.append(h('details', { class: 'fila', open: abiertas.has(clave) },
         h('summary', { onclick: (ev) => { if (ev.currentTarget.parentNode.open) abiertas.delete(clave); else abiertas.add(clave); } },
-          h('span', { class: 'fn' }, String(i + 1)), h('span', { class: 'ft' }, tituloFila(g, i)), quitar),
+          h('span', { class: 'fn' }, `${i + 1}.`), h('span', { class: 'ft' }, tituloFila(g, i)), quitar),
         h('div', { class: 'fila-cuerpo' }, listaPreguntas(fila, g.rep.q, redibujar))));
     });
     if (libre && (!g.rep.max || lista.length < g.rep.max)) {
-      const add = h('button', { class: 'btn ghost', type: 'button' }, `+ ${g.rep.add || 'Agregar fila'}`);
+      const add = h('button', { class: 'btn add', type: 'button' }, g.rep.add || 'Agregar fila');
       add.onclick = () => { lista.push({}); abiertas.add(`${g.c}:${lista.length - 1}`); guardarBorrador(); redibujar(); };
       cont.append(add);
     }
@@ -283,7 +283,7 @@
   const pantallas = () => GRUPOS.filter(visible);
   const steps = $('steps');
   MODS.forEach((m) => {
-    const b = h('button', { type: 'button', title: m.t }, m.c === 'Q' ? '✓' : m.c);
+    const b = h('button', { type: 'button', title: m.t }, m.c === 'Q' ? 'Cierre' : m.c);
     b.onclick = () => {
       if (paso < 0 || sinConsentimiento() || validar()) return;
       const j = pantallas().findIndex((g) => g.m === m.c);
@@ -292,11 +292,12 @@
     steps.append(b);
   });
 
-  function cabecera(eyebrow, titulo, sub) {
+  function cabecera(titulo, meta) {
     $('head').innerHTML = '';
-    $('head').append(h('div', { class: 'eyebrow' }, eyebrow), h('h1', {}, titulo));
-    if (sub) $('head').append(h('p', { class: 'sub' }, sub));
+    $('head').append(h('h1', {}, titulo));
+    if (meta) $('head').append(h('p', { class: 'meta' }, meta));
   }
+  const progreso = (f) => { $('bar').style.transform = `scaleX(${f})`; };
 
   function validar() {
     const g = pantallas()[paso];
@@ -309,8 +310,9 @@
   function inicio() {
     paso = -1;
     const total = E.GRUPOS.reduce((s, g) => s + (g.once || []).length + (g.rep ? g.rep.q.filter((q) => !/\.0$/.test(q.c) || q.c === 'A6.0').length : 0), 0);
-    cabecera('Universidad de Cuenca · Huella ecológica', 'Cuestionario a familias productoras de San Joaquín', 'Sistemas de producción con enfoque sistémico');
-    steps.classList.add('off');
+    cabecera('Cuestionario a familias productoras de San Joaquín', 'Universidad de Cuenca · Sistemas de producción y huella ecológica');
+    $('dotsWrap').classList.add('off');
+    progreso(0);
     $('card').classList.add('bare');
     $('nav').style.display = 'none';
     const btn = h('button', { class: 'breathe', type: 'button' }, habiaBorrador ? 'Continuar' : 'Iniciar');
@@ -321,10 +323,7 @@
     };
     $('body').innerHTML = '';
     $('body').append(h('div', { class: 'inicio' }, btn,
-      h('div', { class: 'meta' },
-        h('div', {}, h('b', {}, String(total)), 'preguntas'),
-        h('div', {}, h('b', {}, String(E.MODULOS.length)), 'módulos'),
-        h('div', {}, h('b', {}, '≈ 90'), 'minutos'))));
+      h('p', { class: 'meta' }, `${total} preguntas · ${E.MODULOS.length} módulos · unos 90 minutos`)));
     $('draft').innerHTML = '';
     if (habiaBorrador) $('draft').append(h('div', { class: 'draft' }, `Hay un borrador de la finca ${datos.I1}. `,
       h('button', { type: 'button', onclick: nueva }, 'Empezar de cero')));
@@ -335,11 +334,12 @@
     if (paso >= lista.length) paso = lista.length - 1;
     const g = lista[paso];
     const mod = MODS.find((m) => m.c === g.m);
-    cabecera(g.m === 'Q' ? 'Cierre' : `Módulo ${g.m} · ${mod.t} · ${g.c}`, g.t, `Pantalla ${paso + 1} de ${lista.length}`);
-    steps.classList.remove('off');
+    cabecera(g.t, `${g.m === 'Q' ? 'Cierre' : `${g.c} · ${mod.t}`} · ${paso + 1} de ${lista.length}`);
+    progreso((paso + 1) / lista.length);
+    $('dotsWrap').classList.remove('off');
+    $('card').classList.remove('bare');
     const mi = MODS.indexOf(mod);
     [...steps.children].forEach((s, i) => { s.className = i === mi ? 'now' : i < mi ? 'pasado' : ''; });
-    $('card').classList.remove('bare');
     $('draft').innerHTML = '';
 
     const y = window.scrollY;
@@ -374,8 +374,8 @@
   function terminarSinConsentimiento() {
     vaciar();
     $('nav').style.display = 'none';
-    steps.classList.add('off');
-    cabecera('Entrevista', 'Fin de la entrevista');
+    $('dotsWrap').classList.add('off');
+    cabecera('Fin de la entrevista');
     $('body').innerHTML = '';
     $('body').append(h('div', { class: 'viewport' }, h('div', { class: 'done' },
       h('h2', {}, 'La familia no aceptó participar'),
@@ -412,11 +412,10 @@
       vaciar();
       $('nav').style.display = 'none';
       [...steps.children].forEach((s) => (s.className = 'pasado'));
-      cabecera('Entrevista', 'Cuestionario San Joaquín');
+      cabecera('Cuestionario San Joaquín');
+      progreso(1);
       $('body').innerHTML = '';
-      const ok = h('div', { class: 'ok' });
-      ok.innerHTML = '<svg viewBox="0 0 34 34"><path d="M8 18 l6 6 l12 -13"/></svg>';
-      $('body').append(h('div', { class: 'viewport' }, h('div', { class: 'done' }, ok,
+      $('body').append(h('div', { class: 'viewport' }, h('div', { class: 'done' },
         h('h2', {}, j.actualizada ? 'Entrevista actualizada' : 'Entrevista guardada'),
         h('p', {}, `Finca ${codigo}. Quedó registrada en la base de datos.`),
         h('button', { class: 'btn primary', type: 'button', onclick: inicio }, 'Nueva entrevista'))));
