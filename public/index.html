@@ -111,7 +111,9 @@
 
   /* Inicio */
   header:empty { display: none; }
-  .inicio { display: grid; justify-items: center; align-content: center; gap: 26px; min-height: 60vh; padding: 10px 0; }
+  .inicio { display: grid; justify-items: center; gap: 26px; padding: 40px 0 10px; }
+  .enlace { appearance: none; border: 0; background: none; color: var(--green); font: 600 14px inherit; font-family: inherit; cursor: pointer; padding: 8px 12px; border-radius: 10px; transition: background .35s var(--spring); }
+  .enlace:hover { background: rgba(255, 255, 255, 0.08); }
   .inicio .meta { margin: 0; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
   .breathe {
     position: relative; width: 168px; height: 168px; border-radius: 50%; cursor: pointer;

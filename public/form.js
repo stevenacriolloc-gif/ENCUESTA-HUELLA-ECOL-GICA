@@ -28,9 +28,13 @@
   if (!datos.I2_fecha) datos.I2_fecha = hoy();
   let paso = -1;
   let direccion = 1;
+  // Modo revisor: recorre todas las pantallas sin validar ni guardar
+  let revisor = false;
+  let datosReales = null;
 
   let t;
   const guardarBorrador = () => {
+    if (revisor) return;
     clearTimeout(t);
     t = setTimeout(() => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch {} }, 250);
   };
@@ -41,12 +45,13 @@
     riego: () => filas('A2').some((p) => p['A2.4'] === '1'),   // A2.4: sin parcelas con riego se omite T3
     animales: () => filas('A6').length > 0                       // A6: sin animales se omiten A7 a A9 y E10
   };
-  const visible = (g) => !g.si || CONDICIONES[g.si]();
-  const sinConsentimiento = () => datos.I7 === '2';
-  const sinCredito = () => datos['T9.1'] === '2';
+  const visible = (g) => revisor || !g.si || CONDICIONES[g.si]();
+  const sinConsentimiento = () => !revisor && datos.I7 === '2';
+  const sinCredito = () => !revisor && datos['T9.1'] === '2';
 
   function ocultasEn(obj, preguntas) {
     const oc = new Set();
+    if (revisor) return oc;
     for (const q of preguntas) {
       if (!q.salto || !q.salto.oculta) continue;
       const v = obj[q.partes[0].k];
@@ -236,6 +241,7 @@
       while (lista.length < meta) lista.push({});
       lista.length = meta;
     }
+    if (revisor && !lista.length) lista.push({});
     return lista;
   }
 
@@ -300,6 +306,7 @@
   const progreso = (f) => { $('bar').style.transform = `scaleX(${f})`; };
 
   function validar() {
+    if (revisor) return '';
     const g = pantallas()[paso];
     if (!g || g.c !== 'I') return '';
     if (!String(datos.I1 || '').trim()) return 'Escribe el código de la finca (I1).';
@@ -322,11 +329,29 @@
       direccion = 1; render();
     };
     $('body').innerHTML = '';
+    const rev = h('button', { class: 'enlace', type: 'button' }, 'Modo revisor');
+    rev.onclick = entrarRevisor;
     $('body').append(h('div', { class: 'inicio' }, btn,
-      h('p', { class: 'meta' }, `${total} preguntas · ${E.MODULOS.length} módulos · unos 90 minutos`)));
+      h('p', { class: 'meta' }, `${total} preguntas · ${E.MODULOS.length} módulos · unos 90 minutos`), rev));
     $('draft').innerHTML = '';
     if (habiaBorrador) $('draft').append(h('div', { class: 'draft' }, `Hay un borrador de la finca ${datos.I1}. `,
       h('button', { type: 'button', onclick: nueva }, 'Empezar de cero')));
+  }
+
+  function entrarRevisor() {
+    datosReales = datos;
+    datos = { I2_fecha: hoy() };
+    revisor = true;
+    abiertas.clear();
+    paso = 0; direccion = 1; render();
+  }
+
+  function salirRevisor() {
+    if (!revisor) return;
+    revisor = false;
+    datos = datosReales || { I2_fecha: hoy() };
+    datosReales = null;
+    abiertas.clear();
   }
 
   function render(mantenerScroll) {
@@ -334,7 +359,7 @@
     if (paso >= lista.length) paso = lista.length - 1;
     const g = lista[paso];
     const mod = MODS.find((m) => m.c === g.m);
-    cabecera(g.t, `${g.m === 'Q' ? 'Cierre' : `${g.c} · ${mod.t}`} · ${paso + 1} de ${lista.length}`);
+    cabecera(g.t, `${g.m === 'Q' ? 'Cierre' : `${g.c} · ${mod.t}`} · ${paso + 1} de ${lista.length}${revisor ? ' · Modo revisor' : ''}`);
     progreso((paso + 1) / lista.length);
     $('dotsWrap').classList.remove('off');
     $('card').classList.remove('bare');
@@ -355,7 +380,7 @@
 
     $('nav').style.display = '';
     const fin = g.c === 'I' && sinConsentimiento();
-    $('next').textContent = fin ? 'Terminar' : paso === lista.length - 1 ? 'Guardar entrevista' : 'Siguiente';
+    $('next').textContent = fin ? 'Terminar' : paso === lista.length - 1 ? (revisor ? 'Terminar revisión' : 'Guardar entrevista') : 'Siguiente';
     $('next').disabled = false;
     datos._paso = paso; guardarBorrador();
     if (mantenerScroll) window.scrollTo(0, y);
@@ -402,6 +427,7 @@
     const lista = pantallas();
     if (lista[paso].c === 'I' && sinConsentimiento()) { terminarSinConsentimiento(); return; }
     if (paso < lista.length - 1) { paso++; direccion = 1; render(); return; }
+    if (revisor) { salirRevisor(); direccion = -1; inicio(); return; }
     const btn = $('next');
     btn.disabled = true; btn.textContent = 'Guardando…';
     try {
@@ -425,7 +451,7 @@
     }
   }
 
-  $('back').onclick = () => { if (paso > 0) { paso--; direccion = -1; render(); } else { direccion = -1; inicio(); } };
+  $('back').onclick = () => { if (paso > 0) { paso--; direccion = -1; render(); } else { salirRevisor(); direccion = -1; inicio(); } };
   $('next').onclick = siguiente;
 
   inicio();
